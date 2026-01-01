@@ -28,6 +28,10 @@ const assetSchema = new mongoose.Schema(
     seller: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+      populate: {
+        path: "seller",
+        select: "name country isVerifiedCreator",
+      },
       required: true,
     },
 

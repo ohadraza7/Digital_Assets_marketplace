@@ -36,6 +36,7 @@ const userSchema = new mongoose.Schema(
     avatarUrl: String,
     bio: String,
     country: String,
+    isVerifiedCreator: { type: Boolean, default: true },
 
     // CREATOR DATA
     creatorProfile: {
