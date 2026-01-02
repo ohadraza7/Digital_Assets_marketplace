@@ -3,7 +3,7 @@ import upload from "../middlewares/uploadMiddleware.js";
 import { uploadAsset } from "../controllers/assetController.js";
 import { protect } from "../middlewares/authMiddleware.js";
 import { sellerOnly } from "../middlewares/sellerMiddleware.js";
-import { getAssetPreview } from "../controllers/assetController.js";
+import { getAssetDetails } from "../controllers/assetController.js";
 import { getPublicAssets } from "../controllers/assetController.js";
 
 const router = express.Router();
@@ -20,7 +20,7 @@ router.post(
 );
 // Public marketplace endpoint
 router.get("/public", getPublicAssets);
-router.get("/assets/:id/preview", getAssetPreview);
+router.get("/:id/details", getAssetDetails);
 
 // buyer routes can be added here
 

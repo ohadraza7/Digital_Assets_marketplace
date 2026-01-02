@@ -1,41 +1,173 @@
-export default function AssetDetails() {
-  return (
-    <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-3 gap-10">
-      {/* Preview */}
-      <div className="lg:col-span-2">
-        <img
-          src="/asset3.jpeg"
-          alt="image"
-          className="rounded-xl border w-100"
-        />
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
-        <div className="mt-6">
-          <h2 className="text-xl font-semibold mb-2">Description</h2>
-          <p className="text-gray-600 leading-relaxed">
-            This professionally designed UI kit is perfect for dashboards, admin
-            panels, and SaaS applications. Fully customizable and
-            well-structured.
-          </p>
-        </div>
+export default function AssetDetails() {
+  const { id } = useParams();
+  console.log("AssetDetails id from params:", id);
+  const [asset, setAsset] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!id) {
+      console.log("id not found:" + id);
+      return;
+    } // safety check
+
+    console.log("AssetDetails id:", id);
+    const fetchDetails = async () => {
+      try {
+        console.log("Fetching details for asset ID:", id);
+
+        const res = await axios.get(
+          `http://localhost:5000/api/assets/${id}/details`
+        );
+
+        setAsset(res.data);
+      } catch (err) {
+        console.log("Failed to load asset", err);
+        navigate("/buyer"); // fallback redirect
+      }
+    };
+    console.log("Calling fetchDetails with id or useeffect me agaya:", id);
+
+    fetchDetails();
+  }, [id]);
+  if (!asset) return <p>Loading asset details…</p>;
+
+  const handleBuyClick = () => {
+    if (!asset) return;
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      return navigate("/login", {
+        state: { redirectTo: `/buyer/asset/${asset._id}` },
+      });
+    }
+
+    navigate(`/buyer/asset/${asset._id}`);
+  };
+
+  if (!asset) return <p>Loading...</p>;
+  const renderPreview = () => {
+    // IMAGE / GRAPHICS
+    if (
+      asset.type === "image" ||
+      asset.category === "photo" ||
+      asset.category === "graphic"
+    ) {
+      return (
+        <img
+          src={asset.previewUrl}
+          alt={asset.title}
+          className="w-full rounded select-none"
+          draggable={false}
+          onContextMenu={(e) => e.preventDefault()}
+        />
+      );
+    }
+
+    // VIDEO
+    if (asset.category === "video") {
+      return (
+        <video
+          src={asset.previewUrl}
+          controls
+          autoPlay
+          className="w-full rounded"
+          disablePictureInPicture
+          controlsList="nodownload "
+          onContextMenu={(e) => e.preventDefault()}
+        />
+      );
+    }
+
+    // AUDIO
+    if (asset.category === "music") {
+      return (
+        <audio
+          src={asset.previewUrl}
+          controls
+          controlsList="nodownload"
+          onContextMenu={(e) => e.preventDefault()}
+        />
+      );
+    }
+
+    return <p>No preview available</p>;
+  };
+  return (
+    <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* LEFT — Preview */}
+      <div className="bg-white rounded shadow p-4">
+        {renderPreview()}
+        <p className="mt-2 text-sm opacity-60">
+          Preview only — full resolution unlocks after purchase
+        </p>
       </div>
 
-      {/* Purchase Box */}
-      <div className="bg-white border rounded-xl p-6 h-fit">
-        <h1 className="text-2xl font-semibold mb-2">Modern Dashboard UI Kit</h1>
+      {/* RIGHT — Info */}
+      <div className="bg-white flex flex-col justify-center gap-5 rounded shadow p-4">
+        <h1 className="text-2xl font-semibold">{asset.title}</h1>
 
-        <p className="text-gray-500 text-sm mb-4">Category: UI Templates</p>
+        <p className="mt-3 text-xl ">
+          <strong>Description:</strong> {asset.description}
+        </p>
+        <span className="mt-2   text-sm rounded">
+          <p className="  text-xl rounded mt-1 ">
+            <strong>Category:</strong> {asset.category}
+          </p>
+        </span>
+        <p className="mt-1 text-xl rounded ">
+          <strong>Type:</strong> {asset.type}
+        </p>
 
-        <p className="text-3xl font-bold mb-6">$18</p>
+        <p className="mt-2   text-xl rounded ">
+          <strong>License:</strong> {asset.license}
+        </p>
 
-        <button className="w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700">
-          Buy & Download
-        </button>
+        {asset?.seller?.isVerifiedCreator ? (
+          <span className="bg-green-200 py-1 px-3 text-green-500 text-xl block rounded w-max">
+            Verified Creator
+          </span>
+        ) : (
+          <span className="bg-yellow-200 py-1 px-3 text-red-500 text-xl block rounded w-max">
+            Creator Not Verified
+          </span>
+        )}
 
-        <ul className="mt-6 text-sm text-gray-600 space-y-2">
-          <li>✔ Lifetime access</li>
-          <li>✔ Commercial license</li>
-          <li>✔ Instant download</li>
-        </ul>
+        <p className="mt-2 text-xl rounded ">
+          <strong>Creator:</strong>{" "}
+          <strong className="bg-gray-200 py-1 px-2  rounded">
+            {asset?.seller?.name}
+          </strong>
+        </p>
+        <span className="mt-2 text-xl rounded ">
+          <strong>Created At:</strong>{" "}
+          <p className="bg-gray-200 py-1 px-2 rounded inline-block">
+            {new Date(asset.createdAt).toDateString()}
+          </p>
+        </span>
+
+        <div className="flex justify-between items-center mt-5">
+          <h2 className="text-xl font-bold">
+            <strong>Price:</strong> ${asset.price}
+          </h2>
+          <button
+            className="px-4 py-2 bg-black text-white rounded"
+            onClick={handleBuyClick}
+          >
+            Add to Cart
+          </button>
+
+          <button
+            className="px-4 py-2 bg-black text-white rounded"
+            onClick={handleBuyClick}
+          >
+            Buy & Unlock Full Asset
+          </button>
+        </div>
       </div>
     </div>
   );

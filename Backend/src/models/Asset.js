@@ -17,6 +17,17 @@ const assetSchema = new mongoose.Schema(
 
     price: { type: Number, required: true },
 
+    downloads: { type: Number, default: 0 },
+
+    rating: {
+      average: { type: Number, default: 0 },
+      count: { type: Number, default: 0 },
+    },
+
+    isFeatured: { type: Boolean, default: false },
+
+    salesCount: { type: Number, default: 0 },
+
     assetUrl: { type: String, required: true },
     secureUrl: { type: String },
 

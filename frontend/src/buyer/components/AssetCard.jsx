@@ -1,7 +1,11 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
 export default function AssetCard({ asset }) {
   const navigate = useNavigate();
 
+  const handleBuyClick = () => {
+    navigate(`/marketplace/asset/${asset._id}`);
+  };
   return (
     <div className="bg-white shadow rounded p-3 border select-none">
       {/* Secure Preview */}
@@ -21,6 +25,7 @@ export default function AssetCard({ asset }) {
             className="w-full rounded object-cover"
             muted
             loop
+            disablePictureInPicture
             autoPlay
             draggable={false}
             controls={true}
@@ -57,7 +62,7 @@ export default function AssetCard({ asset }) {
 
           <button
             className="px-3 py-1 rounded bg-black text-white"
-            onClick={() => navigate(`/asset/${asset._id}`)}
+            onClick={handleBuyClick}
           >
             View Details
           </button>

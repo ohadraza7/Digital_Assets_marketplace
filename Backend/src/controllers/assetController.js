@@ -102,40 +102,50 @@ export const getPublicAssets = async (req, res) => {
   }
 };
 
-// GET /api/assets/:id/preview
+// GET /api/assets/:id/details
 
-export const getAssetPreview = async (req, res) => {
+export const getAssetDetails = async (req, res) => {
   try {
-    const asset = await Asset.findById(req.params.id).select(
-      "publicId title category"
-    );
+    const asset = await Asset.findById(req.params.id)
+      .select(
+        "title description price category publicId fileType seller tags createdAt"
+      )
+      .populate("seller", "name country avatarUrl");
 
     if (!asset) return res.status(404).json({ message: "Asset not found" });
 
+    // Generate secure preview
     const previewUrl = cloudinary.url(asset.publicId, {
       transformation: [
-        { width: 800, crop: "limit", quality: "50" },
+        { width: 900, quality: "45", crop: "limit" },
         {
           overlay: {
             font_family: "Arial",
-            font_size: 50,
+            font_size: 48,
             text: "PREVIEW ONLY",
           },
         },
-        { gravity: "center", opacity: 70 },
-        { effect: "blur:150" },
+        { gravity: "south_east", opacity: 60, x: 10, y: 10 },
+        { effect: "blur:120" },
       ],
       secure: true,
     });
 
-    res.json({
-      id: asset._id,
+    return res.json({
+      _id: asset._id,
       title: asset.title,
+      description: asset.description,
       category: asset.category,
+      price: asset.price,
+      type: asset.fileType,
+      tags: asset.tags,
+      seller: asset.seller,
+      createdAt: asset.createdAt,
       previewUrl,
+      // DO NOT SEND secureUrl or assetUrl
     });
   } catch (err) {
-    console.log("Preview fetch error", err);
-    res.status(500).json({ message: "Error generating preview" });
+    console.error("Asset details error", err);
+    res.status(500).json({ message: "Failed to load details" });
   }
 };

@@ -13,12 +13,15 @@ import MyAssets from "./seller/pages/MyAssets";
 import Earning from "./seller/pages/Earning";
 import Profile from "./seller/pages/Profile";
 
+// public marketplace
+import MarketplaceHome from "./buyer/pages/MarketplaceHome";
 // Buyer
 import BuyerLayout from "./buyer/BuyerLayout";
-import Home from "./buyer/pages/Home";
 import AssetDetails from "./buyer/pages/AssetsDetails";
 import MyPurchases from "./buyer/pages/MyPurchases";
 import BuyerProfile from "./buyer/pages/Profile";
+import Cart from "./buyer/pages/Cart";
+import Checkout from "./buyer/pages/Checkout";
 
 // Admin
 import AdminLayout from "./admin/AdminLayout";
@@ -39,6 +42,12 @@ export default function App() {
       <Navbar />
 
       <Routes>
+        {/* PUBLIC MARKETPLACE ROUTES */}
+        <Route path="/marketplace">
+          <Route index element={<MarketplaceHome />} />
+          <Route path="asset/:id" element={<AssetDetails />} />
+        </Route>
+
         {/* Auth */}
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
@@ -62,6 +71,7 @@ export default function App() {
         </Route>
 
         {/* BUYER ROUTES */}
+
         <Route
           path="/buyer"
           element={
@@ -72,8 +82,12 @@ export default function App() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<Home />} />
+          <Route index element={<MarketplaceHome />} />
           <Route path="asset/:id" element={<AssetDetails />} />
+
+          <Route path="cart" element={<Cart />} />
+          <Route path="checkout/:id" element={<Checkout />} />
+
           <Route path="purchases" element={<MyPurchases />} />
           <Route path="profile" element={<BuyerProfile />} />
         </Route>

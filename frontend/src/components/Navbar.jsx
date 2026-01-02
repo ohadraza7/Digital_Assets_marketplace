@@ -20,12 +20,18 @@ export default function Navbar() {
                 <BuyerNavbar />
               </div>
             ) : (
-              <Link to="/" className="font-semibold text-lg text-indigo-600">
+              <Link
+                to="/marketplace"
+                className="font-semibold text-lg text-indigo-600"
+              >
                 Digital Assets
               </Link>
             )
           ) : (
-            <Link to="/" className="font-semibold text-lg text-indigo-600">
+            <Link
+              to="/marketplace"
+              className="font-semibold text-lg text-indigo-600"
+            >
               Digital Assets
             </Link>
           )}
