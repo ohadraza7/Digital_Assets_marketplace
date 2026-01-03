@@ -1,13 +1,26 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { CartContext } from "../../context/CartContext";
 
 export default function AssetCard({ asset }) {
   const navigate = useNavigate();
+  const { addToCart } = useContext(CartContext);
 
-  const handleBuyClick = () => {
-    navigate(`/marketplace/asset/${asset._id}`);
+  const handleAddToCartClick = () => {
+    if (!asset) return;
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      return navigate("/login", {
+        state: { redirectTo: `/buyer` },
+      });
+    }
+    addToCart(asset._id);
+    alert("Asset added to cart!");
   };
   return (
-    <div className="bg-white shadow rounded p-3 border select-none">
+    <div className="h-full bg-white shadow rounded p-3 h-auto border select-none">
       {/* Secure Preview */}
       <div>
         {asset?.category === "photo" ? (
@@ -57,15 +70,24 @@ export default function AssetCard({ asset }) {
           {asset?.seller?.name || "Creator"}
         </p>
 
-        <div className="flex justify-between items-center mt-2">
+        <div className="flex justify-between  mt-2">
           <span className="font-bold">${asset.price}</span>
 
-          <button
-            className="px-3 py-1 rounded bg-black text-white"
-            onClick={handleBuyClick}
-          >
-            View Details
-          </button>
+          <div className="space-x-4 items-right flex ">
+            <button
+              className="px-4 py-2.5 rounded bg-black text-white"
+              onClick={handleAddToCartClick}
+            >
+              Add Cart
+            </button>
+
+            <button
+              className=" rounded btn"
+              onClick={() => navigate(`/marketplace/asset/${asset._id}`)}
+            >
+              View Details
+            </button>
+          </div>
         </div>
       </div>
     </div>

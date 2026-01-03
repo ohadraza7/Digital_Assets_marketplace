@@ -52,7 +52,7 @@ export default function MarketplaceHome() {
       {/* GRID */}
       {filteredAssets.length === 0 && <p>No assets found.</p>}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 h-auto">
         {filteredAssets.map((asset) => (
           <AssetCard key={asset._id} asset={asset} />
         ))}

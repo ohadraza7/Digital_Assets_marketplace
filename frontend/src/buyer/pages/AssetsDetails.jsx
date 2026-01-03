@@ -2,20 +2,20 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { useContext } from "react";
+import { CartContext } from "../../context/CartContext";
 
 export default function AssetDetails() {
+  const { addToCart } = useContext(CartContext);
   const { id } = useParams();
-  console.log("AssetDetails id from params:", id);
   const [asset, setAsset] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!id) {
-      console.log("id not found:" + id);
       return;
     } // safety check
 
-    console.log("AssetDetails id:", id);
     const fetchDetails = async () => {
       try {
         console.log("Fetching details for asset ID:", id);
@@ -30,12 +30,22 @@ export default function AssetDetails() {
         navigate("/buyer"); // fallback redirect
       }
     };
-    console.log("Calling fetchDetails with id or useeffect me agaya:", id);
 
     fetchDetails();
   }, [id]);
   if (!asset) return <p>Loading asset details…</p>;
+  const handleAddToCart = async () => {
+    if (!asset) return;
+    const token = localStorage.getItem("token");
 
+    if (!token) {
+      return navigate("/login", {
+        state: { redirectTo: `/buyer/asset/${asset._id}` },
+      });
+    }
+    await addToCart(asset._id);
+    alert("Asset added to cart!");
+  };
   const handleBuyClick = () => {
     if (!asset) return;
     const token = localStorage.getItem("token");
@@ -154,19 +164,18 @@ export default function AssetDetails() {
           <h2 className="text-xl font-bold">
             <strong>Price:</strong> ${asset.price}
           </h2>
-          <button
-            className="px-4 py-2 bg-black text-white rounded"
-            onClick={handleBuyClick}
-          >
-            Add to Cart
-          </button>
+          <div className="flex gap-4">
+            <button
+              className="px-4 py-2.5 bg-black text-white rounded"
+              onClick={handleAddToCart}
+            >
+              Add to Cart
+            </button>
 
-          <button
-            className="px-4 py-2 bg-black text-white rounded"
-            onClick={handleBuyClick}
-          >
-            Buy & Unlock Full Asset
-          </button>
+            <button className="px-4 py-2 btn rounded" onClick={handleBuyClick}>
+              Buy & Unlock Full Asset
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -18,7 +18,7 @@ export default function Login() {
 
     try {
       await login(form.email, form.password);
-      navigate(location.state?.redirectTo || "/buyer");
+      navigate(location.state?.redirectTo || "marketplace");
 
       setLoading(false);
 

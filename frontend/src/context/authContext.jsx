@@ -75,7 +75,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
     setUser(null);
-    navigate("/login");
+    navigate("/marketplace");
   };
 
   return (
