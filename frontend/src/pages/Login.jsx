@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import useAuth from "../hooks/useAuth";
-import { Route, useNavigate } from "react-router-dom";
+import { Route, useNavigate, useLocation } from "react-router-dom";
 
 export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
@@ -17,6 +18,7 @@ export default function Login() {
 
     try {
       await login(form.email, form.password);
+      navigate(location.state?.redirectTo || "/buyer");
 
       setLoading(false);
 

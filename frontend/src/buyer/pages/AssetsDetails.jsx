@@ -46,7 +46,7 @@ export default function AssetDetails() {
       });
     }
 
-    navigate(`/buyer/asset/${asset._id}`);
+    navigate(`/buyer/checkout/${asset._id}`);
   };
 
   if (!asset) return <p>Loading...</p>;
