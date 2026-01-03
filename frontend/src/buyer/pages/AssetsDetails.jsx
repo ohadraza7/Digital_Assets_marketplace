@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useContext } from "react";
 import { CartContext } from "../../context/CartContext";
+import toast from "react-hot-toast";
 
 export default function AssetDetails() {
   const { addToCart } = useContext(CartContext);
@@ -39,12 +40,12 @@ export default function AssetDetails() {
     const token = localStorage.getItem("token");
 
     if (!token) {
+      toast.error("You need to be logged in to add items to the cart.");
       return navigate("/login", {
         state: { redirectTo: `/buyer/asset/${asset._id}` },
       });
     }
     await addToCart(asset._id);
-    alert("Asset added to cart!");
   };
   const handleBuyClick = () => {
     if (!asset) return;

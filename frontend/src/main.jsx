@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "./context/authContext";
 import CartProvider from "./context/CartContext";
+import { Toaster } from "react-hot-toast";
 import "./index.css";
 
 createRoot(document.getElementById("root")).render(
@@ -11,7 +12,14 @@ createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
-          < App />
+          <App />
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              duration: 3000,
+              style: { fontSize: "14px" },
+            }}
+          />
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>

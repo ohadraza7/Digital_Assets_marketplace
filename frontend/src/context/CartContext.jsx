@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect } from "react";
 import axios from "../services/api";
+import toast from "react-hot-toast";
 
 export const CartContext = createContext();
 
@@ -14,7 +15,7 @@ export default function CartProvider({ children }) {
   const addToCart = async (assetId) => {
     const res = await axios.post("/cart/add", { assetId });
     setCart(res.data.items);
-    // loadCart();
+    toast.success("Asset added to cart!");
 
     console.log("Added to cart:", res);
   };

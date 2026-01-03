@@ -1,6 +1,7 @@
 import React, { createContext, useEffect, useState } from "react";
 import * as authService from "../services/authService";
 import { Route, useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 
 export const AuthContext = createContext();
 
@@ -67,6 +68,7 @@ export function AuthProvider({ children }) {
       return data;
     } catch (err) {
       setError(err?.response?.data?.message || err.message);
+      toast.error(err?.response?.data?.message || "Login failed");
       throw err;
     }
   };

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { CartContext } from "../../context/CartContext";
+import toast from "react-hot-toast";
 
 export default function AssetCard({ asset }) {
   const navigate = useNavigate();
@@ -12,12 +13,12 @@ export default function AssetCard({ asset }) {
     const token = localStorage.getItem("token");
 
     if (!token) {
+      toast.error("You need to be logged in to add items to the cart.");
       return navigate("/login", {
         state: { redirectTo: `/buyer` },
       });
     }
     addToCart(asset._id);
-    alert("Asset added to cart!");
   };
   return (
     <div className="h-full bg-white shadow rounded p-3 h-auto border select-none">

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import useAuth from "../hooks/useAuth";
 import { Route, useNavigate, useLocation } from "react-router-dom";
 
@@ -18,7 +18,6 @@ export default function Login() {
 
     try {
       await login(form.email, form.password);
-      navigate(location.state?.redirectTo || "marketplace");
 
       setLoading(false);
 
@@ -34,7 +33,7 @@ export default function Login() {
         console.log("Navigating to Admin Dashboard");
       } else {
         console.log("Navigating to Home Page");
-        navigate("/");
+        navigate("/marketplace");
       }
     } catch (error) {
       setErr(
