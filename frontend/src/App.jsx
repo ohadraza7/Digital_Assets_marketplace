@@ -86,7 +86,7 @@ export default function App() {
           <Route path="asset/:id" element={<AssetDetails />} />
 
           <Route path="cart" element={<Cart />} />
-          <Route path="checkout/:id" element={<Checkout />} />
+          <Route path="checkout" element={<Checkout />} />
 
           <Route path="purchases" element={<MyPurchases />} />
           <Route path="profile" element={<BuyerProfile />} />

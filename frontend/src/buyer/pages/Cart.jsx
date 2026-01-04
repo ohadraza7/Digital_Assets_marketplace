@@ -54,7 +54,10 @@ export default function Cart() {
           </div>
           <div className="mt-4 font-bold text-lg">Total: ${total}</div>
         </div>
-        <button className="btn btn-primary ml-auto h-12 mt-6">
+        <button
+          className="btn btn-primary ml-auto h-12 mt-6"
+          onClick={() => navigate("/buyer/checkout")}
+        >
           Proceed to Checkout
         </button>
       </div>

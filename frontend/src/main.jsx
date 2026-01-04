@@ -17,7 +17,7 @@ createRoot(document.getElementById("root")).render(
             position="top-right"
             toastOptions={{
               duration: 3000,
-              style: { fontSize: "14px" },
+              style: { fontSize: "20px" },
             }}
           />
         </CartProvider>

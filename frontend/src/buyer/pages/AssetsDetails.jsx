@@ -47,7 +47,7 @@ export default function AssetDetails() {
     }
     await addToCart(asset._id);
   };
-  const handleBuyClick = () => {
+  const handleBuyClick = async () => {
     if (!asset) return;
     const token = localStorage.getItem("token");
 
@@ -56,8 +56,9 @@ export default function AssetDetails() {
         state: { redirectTo: `/buyer/asset/${asset._id}` },
       });
     }
+    await addToCart(asset._id);
 
-    navigate(`/buyer/checkout/${asset._id}`);
+    setTimeout(() => navigate(`/buyer/checkout`), 500);
   };
 
   if (!asset) return <p>Loading...</p>;
