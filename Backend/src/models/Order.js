@@ -1,19 +1,35 @@
+import mongoose from "mongoose";
+import Asset from "./Asset.js";
+import User from "./User.js";
+
 const orderSchema = new mongoose.Schema(
   {
-    buyer: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    buyer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
     items: [
       {
-        asset: { type: mongoose.Schema.Types.ObjectId, ref: "Asset" },
-        price: Number,
-        seller: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        asset: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Asset",
+          required: true,
+        },
+        price: { type: Number, required: true },
+        seller: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
       },
     ],
 
-    totalAmount: Number,
+    totalAmount: { type: Number },
     status: { type: String, enum: ["pending", "paid"], default: "pending" },
-
-    paymentRef: String,
+    paymentRef: { type: String },
+    stripeSessionId: { type: String, required: true },
+    stripePaymentId: { type: String },
   },
   { timestamps: true }
 );

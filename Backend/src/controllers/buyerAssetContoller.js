@@ -1,6 +1,7 @@
 import Asset from "../models/Asset.js";
 import Cart from "../models/Cart.js";
 import User from "../models/User.js";
+import Order from "../models/Order.js";
 
 // POST /api/buyer/cart/add
 export const addToCart = async (req, res) => {
@@ -83,4 +84,48 @@ export const getCart = async (req, res) => {
   );
 
   res.json(cart || { buyer: req.user.id, items: [] });
+};
+
+// GET /api/buyer/purchases
+
+export const getMyPurchases = async (req, res) => {
+  const buyerId = req.user.id;
+
+  const orders = await Order.find({
+    buyer: buyerId,
+    status: "paid",
+  })
+    .populate({
+      path: "items.asset",
+      select: "title price thumbnail",
+    })
+    .populate("buyer", "name email");
+
+  res.json({ success: true, orders });
+};
+
+// GET /api/buyer/download/:assetId
+
+export const downloadPurchasedAsset = async (req, res) => {
+  const buyerId = req.user.id;
+  const { assetId } = req.params;
+
+  const hasPurchased = await Order.findOne({
+    buyer: buyerId,
+    status: "paid",
+    "items.asset": assetId,
+  });
+
+  if (!hasPurchased)
+    return res.status(403).json({
+      success: false,
+      message: "You do not own this asset.",
+    });
+
+  const asset = await Asset.findById(assetId);
+
+  res.json({
+    success: true,
+    downloadUrl: asset.secureUrl, // FULL QUALITY
+  });
 };

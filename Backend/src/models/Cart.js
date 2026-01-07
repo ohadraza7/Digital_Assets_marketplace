@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import User from "./User.js";
+import Asset from "./Asset.js";
 
 const cartSchema = new mongoose.Schema(
   {

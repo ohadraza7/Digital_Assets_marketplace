@@ -1,6 +1,7 @@
 import { useContext, useMemo } from "react";
 import { CartContext } from "../../context/CartContext";
 import toast from "react-hot-toast";
+import axios from "../../services/api";
 
 export default function Checkout() {
   const { cart, removeFromCart } = useContext(CartContext);
@@ -15,16 +16,10 @@ export default function Checkout() {
   const tax = subtotal * 0.12;
   const total = subtotal + tax + platformFee;
 
-  const handleProceed = () => {
-    if (!cart?.length) {
-      toast.error("Cart is empty");
-      return;
-    }
+  const handleCheckout = async () => {
+    const res = await axios.post("checkout/create-session");
 
-    toast.success("Proceeding to payment…");
-
-    // next step (coming later)
-    // navigate("/buyer/checkout/payment")
+    window.location.href = res.data.url;
   };
 
   return (
@@ -100,7 +95,7 @@ export default function Checkout() {
 
         <button
           className="mt-5 w-full bg-black text-white py-2 rounded"
-          onClick={handleProceed}
+          onClick={handleCheckout}
         >
           Proceed to Payment
         </button>

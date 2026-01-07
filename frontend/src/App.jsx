@@ -22,6 +22,7 @@ import MyPurchases from "./buyer/pages/MyPurchases";
 import BuyerProfile from "./buyer/pages/Profile";
 import Cart from "./buyer/pages/Cart";
 import Checkout from "./buyer/pages/Checkout";
+import CheckoutSuccess from "./buyer/pages/CheckoutSuccess";
 
 // Admin
 import AdminLayout from "./admin/AdminLayout";
@@ -87,7 +88,7 @@ export default function App() {
 
           <Route path="cart" element={<Cart />} />
           <Route path="checkout" element={<Checkout />} />
-
+          <Route path="checkout/success" element={<CheckoutSuccess />} />
           <Route path="purchases" element={<MyPurchases />} />
           <Route path="profile" element={<BuyerProfile />} />
         </Route>
