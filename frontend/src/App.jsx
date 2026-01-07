@@ -23,7 +23,7 @@ import BuyerProfile from "./buyer/pages/Profile";
 import Cart from "./buyer/pages/Cart";
 import Checkout from "./buyer/pages/Checkout";
 import CheckoutSuccess from "./buyer/pages/CheckoutSuccess";
-import CheckoutCancel from "./buyer/page/CheckoutCancel";
+import CheckoutCancel from "./buyer/pages/CheckoutCancel";
 
 // Admin
 import AdminLayout from "./admin/AdminLayout";

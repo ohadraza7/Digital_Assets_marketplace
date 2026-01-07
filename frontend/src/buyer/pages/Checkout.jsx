@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import axios from "../../services/api";
 
 export default function Checkout() {
-  const { cart, removeFromCart } = useContext(CartContext);
+  const { cart } = useContext(CartContext);
 
   // PRICE SUMMARY
   const subtotal = useMemo(

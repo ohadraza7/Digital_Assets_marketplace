@@ -1,6 +1,6 @@
 import React from "react";
 
-export const CheckoutCancel = () => {
+export default function CheckoutCancel() {
   return (
     <div>
       <div className="flex">
@@ -9,4 +9,4 @@ export const CheckoutCancel = () => {
       </div>
     </div>
   );
-};
+}
