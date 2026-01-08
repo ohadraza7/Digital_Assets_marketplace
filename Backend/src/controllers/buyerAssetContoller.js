@@ -24,6 +24,7 @@ export const addToCart = async (req, res) => {
   cart.items.push({
     asset: assetId,
     price: asset.price,
+    seller: asset.seller,
   });
 
   await cart.save();
@@ -37,8 +38,6 @@ export const removeFromCart = async (req, res) => {
   try {
     const buyerId = req.user.id;
     const { assetId } = req.params;
-
-    console.log("Removing asset:", assetId);
 
     const cart = await Cart.findOne({ buyer: buyerId });
 
@@ -57,10 +56,8 @@ export const removeFromCart = async (req, res) => {
     // Re-populate so frontend stays consistent
     const populatedCart = await Cart.findById(cart._id).populate(
       "items.asset",
-      "title price previewUrl category"
+      "title price previewUrl category seller"
     );
-
-    console.log("Cart after removal:", populatedCart.items);
 
     return res.json({
       success: true,
@@ -97,7 +94,7 @@ export const getMyPurchases = async (req, res) => {
   })
     .populate({
       path: "items.asset",
-      select: "title price thumbnail",
+      select: "title price thumbnail seller",
     })
     .populate("buyer", "name email");
 

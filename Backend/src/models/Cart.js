@@ -19,6 +19,11 @@ const cartSchema = new mongoose.Schema(
           required: true,
         },
         price: { type: Number, required: true },
+        seller: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
         addedAt: { type: Date, default: Date.now },
       },
     ],

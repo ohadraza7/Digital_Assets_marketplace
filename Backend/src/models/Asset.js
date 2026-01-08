@@ -44,7 +44,7 @@ const assetSchema = new mongoose.Schema(
       ref: "User",
       populate: {
         path: "seller",
-        select: "name country isVerifiedCreator",
+        select: "name country _id isVerifiedCreator",
       },
       required: true,
     },
@@ -79,6 +79,7 @@ const assetSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    license: { type: String },
 
     notificationSent: { type: Boolean, default: false },
 

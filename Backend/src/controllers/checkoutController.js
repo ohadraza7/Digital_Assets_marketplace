@@ -1,6 +1,7 @@
 import Cart from "../models/Cart.js";
 import Asset from "../models/Asset.js";
 import Order from "../models/Order.js";
+import User from "../models/User.js";
 import { stripe } from "../config/stripe.js";
 
 export const createCheckoutSession = async (req, res) => {
@@ -8,7 +9,7 @@ export const createCheckoutSession = async (req, res) => {
     const buyerId = req.user.id;
     const cart = await Cart.findOne({ buyer: buyerId }).populate(
       "items.asset",
-      "title price"
+      "title price seller"
     );
 
     if (!cart || cart.items.length === 0) {
@@ -52,6 +53,7 @@ export const createCheckoutSession = async (req, res) => {
       stripeSessionId: session.id,
       status: "pending",
     });
+    console.log(cart);
 
     res.json({
       success: true,
