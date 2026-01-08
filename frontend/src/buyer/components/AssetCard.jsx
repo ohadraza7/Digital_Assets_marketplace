@@ -21,14 +21,14 @@ export default function AssetCard({ asset }) {
     addToCart(asset._id);
   };
   return (
-    <div className="h-full bg-white shadow rounded p-3 h-auto border select-none">
+    <div className="bg-white shadow rounded p-3  border select-none">
       {/* Secure Preview */}
       <div>
-        {asset?.category === "photo" ? (
+        {asset.type.split("/", 1).toString() === "image" ? (
           <img
             src={asset.previewUrl}
             alt={asset.title}
-            className="w-full  object-cover rounded "
+            className="w-full h-50 rounded object-cover"
             draggable={false}
             onContextMenu={(e) => e.preventDefault()}
           />
@@ -36,13 +36,13 @@ export default function AssetCard({ asset }) {
           <video
             src={asset.previewUrl}
             alt={asset.title}
-            className="w-full rounded object-cover"
-            muted
+            className="w-full  h-50 rounded object-cover"
+            mute={true}
             loop
+            controls={true}
             disablePictureInPicture
             autoPlay
             draggable={false}
-            controls={true}
             onContextMenu={(e) => e.preventDefault()}
           />
         )}
@@ -71,7 +71,7 @@ export default function AssetCard({ asset }) {
           {asset?.seller?.name || "Creator"}
         </p>
 
-        <div className="flex justify-between  mt-2">
+        <div className="flex justify-between items-center mt-2">
           <span className="font-bold">${asset.price}</span>
 
           <div className="space-x-4 items-right flex ">

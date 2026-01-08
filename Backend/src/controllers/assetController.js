@@ -65,22 +65,41 @@ export const getPublicAssets = async (req, res) => {
 
     // attach preview URL PER ASSET
     const assetsWithPreview = assets.map((asset) => {
-      const previewUrl = cloudinary.url(asset.publicId, {
-        transformation: [
-          { width: 600, crop: "limit", quality: "50" },
-          {
-            overlay: {
-              font_family: "poppins",
-              font_size: 60,
-              text: "Digi Assets",
+      let previewUrl = null;
+      const fileType = asset.fileType.split("/", 1).toString();
+      if (fileType === "image") {
+        previewUrl = cloudinary.url(asset.publicId, {
+          transformation: [
+            { width: 450, crop: "limit", quality: "70" },
+            {
+              overlay: {
+                font_family: "poppins",
+                font_size: 60,
+                text: "Digi Assets",
+              },
             },
-          },
-          { gravity: "south_east", opacity: 80, x: 10, y: 10 },
-          // { effect: "blur:200" },
-        ],
-        secure: true,
-      });
-
+            { gravity: "south_east", opacity: 80, x: 10, y: 10 },
+            // { effect: "blur:200" },
+          ],
+          secure: true,
+        });
+      } else if (fileType === "video") {
+        previewUrl = cloudinary.url(asset.publicId, {
+          resource_type: "video",
+          transformation: [
+            { width: 450, crop: "limit", quality: "auto:low" },
+            {
+              overlay: {
+                font_family: "poppins",
+                font_size: 60,
+                text: "Digi Assets",
+              },
+            },
+            { gravity: "south_east", opacity: 80, x: 10, y: 10 },
+          ],
+          secure: true,
+        });
+      }
       return {
         _id: asset._id,
         title: asset.title,
