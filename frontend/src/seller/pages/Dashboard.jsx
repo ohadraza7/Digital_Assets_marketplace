@@ -4,7 +4,7 @@ export default function Dashboard() {
   const [stats, setStats] = useState([]);
   useEffect(() => {
     const loadStats = async () => {
-      const res = await axios.get("/seller/dashbboard-stats");
+      const res = await axios.get("/seller/dashboard-stats");
 
       setStats(res.data.stats);
     };

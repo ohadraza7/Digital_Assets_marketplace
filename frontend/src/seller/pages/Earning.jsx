@@ -1,8 +1,18 @@
+import { useEffect, useState } from "react";
+import axios from "../../services/api";
+
 export default function Earning() {
-  const earnings = [
-    { month: "September", amount: "$120" },
-    { month: "October", amount: "$300" },
-  ];
+  const [earnings, setEarnings] = useState([]);
+
+  useEffect(() => {
+    loadEarnings();
+  }, []);
+
+  const loadEarnings = async () => {
+    const res = await axios.get("/seller/dashboard-earning");
+
+    setEarnings(res.data.earnings);
+  };
 
   return (
     <div className="p-6">
@@ -11,16 +21,19 @@ export default function Earning() {
       <div className="bg-white rounded-xl shadow p-6">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-600">
+            <tr className="text-left text-gray-600 border-b">
               <th className="pb-3">Month</th>
               <th className="pb-3">Earnings</th>
             </tr>
           </thead>
+
           <tbody>
             {earnings.map((item, i) => (
               <tr key={i} className="border-t">
                 <td className="py-3">{item.month}</td>
-                <td className="py-3 font-semibold">{item.amount}</td>
+                <td className="py-3 font-semibold">
+                  ${item.amount.toFixed(2)}
+                </td>
               </tr>
             ))}
           </tbody>
