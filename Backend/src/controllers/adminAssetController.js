@@ -94,7 +94,7 @@ export const approveAsset = async (req, res) => {
 
     await AdminLog.create({
       admin: req.user._id,
-      action: `Approved Asset Title: ${asset.title}  Id: ${asset._id}`,
+      action: `Approved Asset Title: ${asset.title} - Id: ${asset._id}`,
       asset: asset._id,
     });
 
@@ -130,7 +130,7 @@ export const rejectAsset = async (req, res) => {
 
     await AdminLog.create({
       admin: req.user._id,
-      action: `Rejected Asset Title: ${asset.title}  Id: ${asset._id}`,
+      action: `Rejected Asset Title: ${asset.title} - Id: ${asset._id}`,
       asset: asset._id,
     });
 
@@ -289,7 +289,7 @@ export const suspendUser = async (req, res) => {
     });
     await AdminLog.create({
       admin: req.user._id,
-      action: `Suspended user: ${user.name} nameId: ${user._id}`,
+      action: `Suspended user: ${user.name} - UserId: ${user._id}`,
       user: user._id,
     });
 
@@ -332,7 +332,7 @@ export const unsuspendUser = async (req, res) => {
     });
     await AdminLog.create({
       admin: req.user._id,
-      action: `Reinstated user: ${user.name} nameId: ${user._id}`,
+      action: `Reinstated user: ${user.name} - UserId: ${user._id}`,
       user: user._id,
     });
 
