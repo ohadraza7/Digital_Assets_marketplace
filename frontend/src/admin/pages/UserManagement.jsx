@@ -6,8 +6,6 @@ import toast from "react-hot-toast";
 export default function UserManagement() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState("pending");
-
   const navigate = useNavigate();
 
   const fetchUsers = async () => {
