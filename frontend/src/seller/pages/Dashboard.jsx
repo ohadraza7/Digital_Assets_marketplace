@@ -1,9 +1,22 @@
+import { useState, useEffect } from "react";
+import axios from "../../services/api";
 export default function Dashboard() {
-  const stats = [
-    { title: "Total Assets", value: 24 },
-    { title: "Approved Assets", value: 18 },
-    { title: "Pending Approval", value: 6 },
-    { title: "Total Earnings", value: "$420" },
+  const [stats, setStats] = useState([]);
+  useEffect(() => {
+    const loadStats = async () => {
+      const res = await axios.get("/seller/dashbboard-stats");
+
+      setStats(res.data.stats);
+    };
+
+    loadStats();
+  }, []);
+
+  const statsdata = [
+    { title: "Total Assets", value: `${stats.totalAssets}` },
+    { title: "Approved Assets", value: `${stats.approvedAssets}` },
+    { title: "Pending Approval", value: `${stats.pendingAssets}` },
+    { title: "Total Earnings", value: `${stats.totalEarnings}` },
   ];
 
   return (
@@ -11,9 +24,9 @@ export default function Dashboard() {
       <h1 className="text-2xl font-semibold mb-6">Seller Dashboard</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((item, i) => (
+        {statsdata.map((item, i) => (
           <div key={i} className="bg-white rounded-xl shadow p-5 border">
-            <p className="text-sm text-gray-500">{item.title}</p>
+            <p className="text-sm text-gray-500 transition-30">{item.title}</p>
             <h2 className="text-2xl font-bold mt-2">{item.value}</h2>
           </div>
         ))}

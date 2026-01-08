@@ -7,6 +7,7 @@ import assetRoutes from "./routes/assetRoutes.js";
 import { v2 as cloudinary } from "cloudinary"; //tempra
 import adminRoutes from "./routes/adminRoutes.js";
 import buyerRoutes from "./routes/buyerRoutes.js";
+import sellerRoutes from "./routes/sellerRoutes.js";
 import checkoutRoutes from "./routes/buyerRoutes.js";
 import stripeWebhookRoute from "./routes/stripeWebhook.js";
 
@@ -30,6 +31,7 @@ app.use("/api/assets", assetRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/buyer", buyerRoutes); // change
+app.use("/api/seller", sellerRoutes);
 app.use("/api/checkout", checkoutRoutes);
 
 const PORT = process.env.PORT || 5000;

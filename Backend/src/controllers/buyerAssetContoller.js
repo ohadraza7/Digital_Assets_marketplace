@@ -38,8 +38,6 @@ export const removeFromCart = async (req, res) => {
     const buyerId = req.user.id;
     const { assetId } = req.params;
 
-    console.log("Removing asset:", assetId);
-
     const cart = await Cart.findOne({ buyer: buyerId });
 
     if (!cart) {
@@ -59,8 +57,6 @@ export const removeFromCart = async (req, res) => {
       "items.asset",
       "title price previewUrl category"
     );
-
-    console.log("Cart after removal:", populatedCart.items);
 
     return res.json({
       success: true,

@@ -25,6 +25,7 @@ export default function UploadAsset() {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    console.log(previewImage);
     setForm((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
@@ -95,10 +96,6 @@ export default function UploadAsset() {
 
   return (
     <div className="mx-auto bg-white p-8 rounded-lg shadow">
-      {/* {previewURL && (
-        <img src={previewURL} className="h-32 rounded border mb-2" />
-      )} */}
-
       {uploading && (
         <div className="w-full bg-gray-200 rounded h-3">
           <div
