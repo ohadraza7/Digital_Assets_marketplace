@@ -5,6 +5,8 @@ import { useNavigate } from "react-router-dom";
 export default function UserManagement() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState("pending");
+
   const navigate = useNavigate();
 
   const fetchUsers = async () => {
@@ -70,13 +72,16 @@ export default function UserManagement() {
               <td className="p-3">{u.email}</td>
               <td className="p-3 capitalize">{u.role}</td>
 
-              <td className="p-3">
-                <span>{u.status}</span>
-                {/* {!u.isSuspended ? (
-                  <span className="text-red-600 font-semibold">Suspended</span>
-                ) : (
-                  <span className="text-green-600 font-semibold">Active</span>
-                )} */}
+              <td className="p-3 items-center">
+                <span
+                  className={`px-4 py-2 rounded-xl ${
+                    !u.isSuspended
+                      ? "bg-green-200 text-green-700"
+                      : "bg-red-200 text-red-800"
+                  }`}
+                >
+                  {u.status}
+                </span>
               </td>
               <td className="p-3 flex gap-2">
                 <button

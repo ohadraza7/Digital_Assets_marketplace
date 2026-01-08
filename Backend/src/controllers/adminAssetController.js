@@ -14,12 +14,16 @@ export const getDashboardStats = async (req, res) => {
 
     // Sum all completed order revenue
     const orders = await Order.find();
-    const totalRevenue = orders.reduce((sum, o) => sum + (o.price || 0), 0);
+    const totalRevenue = orders.reduce(
+      (sum, o) => sum + o.items.reduce((s, i) => s + i.price, 0),
+      0
+    );
+    console.log(totalRevenue);
     const totalOrders = await Order.countDocuments();
 
     const recentActivity = await AdminLog.find()
       .sort({ createdAt: -1 })
-      .limit(6);
+      .limit(10);
 
     res.json({
       totalUsers,
@@ -90,7 +94,7 @@ export const approveAsset = async (req, res) => {
 
     await AdminLog.create({
       admin: req.user._id,
-      action: `Approved asset: ${asset.title}`,
+      action: `Approved Asset Title: ${asset.title}  Id: ${asset._id}`,
       asset: asset._id,
     });
 
@@ -126,7 +130,7 @@ export const rejectAsset = async (req, res) => {
 
     await AdminLog.create({
       admin: req.user._id,
-      action: `Rejected asset: ${asset.title}`,
+      action: `Rejected Asset Title: ${asset.title}  Id: ${asset._id}`,
       asset: asset._id,
     });
 
@@ -285,7 +289,7 @@ export const suspendUser = async (req, res) => {
     });
     await AdminLog.create({
       admin: req.user._id,
-      action: `Suspended user: ${user.name}`,
+      action: `Suspended user: ${user.name} nameId: ${user._id}`,
       user: user._id,
     });
 
@@ -328,7 +332,7 @@ export const unsuspendUser = async (req, res) => {
     });
     await AdminLog.create({
       admin: req.user._id,
-      action: `Reinstated user: ${user.name}`,
+      action: `Reinstated user: ${user.name} nameId: ${user._id}`,
       user: user._id,
     });
 

@@ -191,14 +191,14 @@ export default function ReviewAsset() {
         ) : asset.status === "approved" ? (
           <button
             className="px-4 py-2 bg-red-600 text-white mt-5 mr-2 rounded"
-            onClick={handleApprove}
+            onClick={handleReject}
           >
             Reject
           </button>
         ) : (
           <button
             className="px-4 py-2 bg-green-600 text-white mt-5 rounded ml-2"
-            onClick={handleReject}
+            onClick={handleApprove}
           >
             Approve
           </button>

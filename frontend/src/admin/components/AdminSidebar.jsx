@@ -34,13 +34,6 @@ const AdminSidebar = () => {
         >
           Reports & Analytics
         </NavLink>
-
-        <NavLink
-          to="/admin/transactions"
-          className="block px-3 py-2 rounded hover:bg-gray-700"
-        >
-          Transactions
-        </NavLink>
       </nav>
     </div>
   );

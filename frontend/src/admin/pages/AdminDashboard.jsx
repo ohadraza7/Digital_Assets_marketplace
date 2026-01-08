@@ -42,9 +42,7 @@ export default function AdminDashboard() {
 
         <div className="bg-white shadow p-5 rounded">
           <h3 className="text-gray-500">Revenue</h3>
-          <p className="text-3xl font-bold">
-            ${stats.totalRevenue.toLocaleString()}
-          </p>
+          <p className="text-3xl font-bold">${stats.totalRevenue}</p>
         </div>
         <div className="bg-white shadow p-5 rounded">
           <h3 className="text-gray-500">Orders</h3>
