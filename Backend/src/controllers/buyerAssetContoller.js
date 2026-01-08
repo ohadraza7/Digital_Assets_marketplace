@@ -80,7 +80,7 @@ export const removeFromCart = async (req, res) => {
 export const getCart = async (req, res) => {
   const cart = await Cart.findOne({ buyer: req.user.id }).populate(
     "items.asset",
-    "title category previewUrl seller price"
+    "title fileType category previewUrl seller price"
   );
 
   res.json(cart || { buyer: req.user.id, items: [] });

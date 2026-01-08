@@ -29,7 +29,7 @@ export default function Reports() {
     <div className="p-8 space-y-6">
       <h1 className="text-2xl font-bold">Platform Analysis & Reports</h1>
       {/* KPI CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <div className="bg-white shadow rounded p-5">
           <h3 className="text-gray-500">Total Users</h3>
           <p className="text-3xl font-bold">{data.users.totalUsers}</p>
@@ -52,6 +52,10 @@ export default function Reports() {
           <p className="text-3xl font-bold">
             ${data.revenue.totalRevenue || 0}
           </p>
+        </div>
+        <div className="bg-white shadow rounded p-5">
+          <h3 className="text-gray-500">Total Orders</h3>
+          <p className="text-3xl font-bold">${data.revenue.totalOrders || 0}</p>
         </div>
       </div>
 

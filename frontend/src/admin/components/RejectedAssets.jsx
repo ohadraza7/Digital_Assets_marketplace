@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 export default function RejectedAssets() {
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
 
@@ -46,6 +48,7 @@ export default function RejectedAssets() {
             <th className="p-3 text-left">Creator</th>
             <th className="p-3 text-left">Reason</th>
             <th className="p-3 text-left">Rejected On</th>
+            <th className="p-3 text-left">Action</th>
           </tr>
         </thead>
 
@@ -57,6 +60,16 @@ export default function RejectedAssets() {
               <td className="p-3 text-red-600">{asset.rejectionReason}</td>
               <td className="p-3">
                 {new Date(asset.updatedAt).toLocaleDateString()}
+              </td>
+              <td className="p-3">
+                <button
+                  className="btn"
+                  onClick={() => {
+                    navigate(`/admin/review/${asset._id}`);
+                  }}
+                >
+                  Review
+                </button>
               </td>
             </tr>
           ))}

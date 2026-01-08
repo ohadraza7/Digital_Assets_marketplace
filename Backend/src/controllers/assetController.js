@@ -100,6 +100,9 @@ export const getPublicAssets = async (req, res) => {
           secure: true,
         });
       }
+
+      Asset.previewUrl = previewUrl;
+
       return {
         _id: asset._id,
         title: asset.title,

@@ -23,6 +23,32 @@ export default function Cart() {
           className="border p-3 rounded mb-2 flex justify-between align-center"
         >
           <span>
+            <div>
+              {item.asset.fileType.split("/", 1).toString() === "image" ? (
+                <img
+                  src={item.asset.previewUrl}
+                  alt={item.asset.title}
+                  className="w-full h-10 rounded object-cover"
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
+                />
+              ) : (
+                <video
+                  src={item.asset.previewUrl}
+                  alt={item.asset.title}
+                  className="w-full  h-10 rounded object-cover"
+                  mute={true}
+                  loop
+                  controls={true}
+                  disablePictureInPicture
+                  autoPlay
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
+                />
+              )}
+            </div>
+          </span>
+          <span>
             <strong>Title: </strong>
             {item.asset.title}
           </span>

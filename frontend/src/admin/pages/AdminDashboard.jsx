@@ -29,7 +29,7 @@ export default function AdminDashboard() {
   return (
     <div className="p-8">
       {/* KPI CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
         <div className="bg-white shadow p-5 rounded">
           <h3 className="text-gray-500">Total Users</h3>
           <p className="text-3xl font-bold">{stats.totalUsers}</p>
@@ -44,6 +44,12 @@ export default function AdminDashboard() {
           <h3 className="text-gray-500">Revenue</h3>
           <p className="text-3xl font-bold">
             ${stats.totalRevenue.toLocaleString()}
+          </p>
+        </div>
+        <div className="bg-white shadow p-5 rounded">
+          <h3 className="text-gray-500">Orders</h3>
+          <p className="text-3xl font-bold">
+            ${stats.totalOrders.toLocaleString()}
           </p>
         </div>
 

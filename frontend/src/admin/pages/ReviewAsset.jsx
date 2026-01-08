@@ -164,7 +164,7 @@ export default function ReviewAsset() {
         </div>
       </div>
 
-      <div className="mt-6 space-x-4 float-right ">
+      <div className="mt-6 space-x-4 float-right w-100 col shadow rounded p-3">
         <h3 className="font-semibold mb-2">Review Actions</h3>
 
         <textarea
@@ -173,19 +173,36 @@ export default function ReviewAsset() {
           value={reviewNotes}
           onChange={(e) => setReviewNotes(e.target.value)}
         />
-
-        <button
-          className="px-4 py-2 bg-green-600 text-white rounded"
-          onClick={handleApprove}
-        >
-          Approve
-        </button>
-        <button
-          className="px-4 py-2 bg-red-600 text-white rounded ml-2"
-          onClick={handleReject}
-        >
-          Reject
-        </button>
+        {asset.status === "pending" ? (
+          <div className="flex justify-evenly">
+            <button
+              className="px-4 py-2 bg-green-600 text-white mt-5 rounded mr-2"
+              onClick={handleApprove}
+            >
+              Approve
+            </button>
+            <button
+              className="px-4 py-2 bg-red-600 text-white mt-5 mr-2 rounded"
+              onClick={handleReject}
+            >
+              Reject
+            </button>
+          </div>
+        ) : asset.status === "approved" ? (
+          <button
+            className="px-4 py-2 bg-red-600 text-white mt-5 mr-2 rounded"
+            onClick={handleApprove}
+          >
+            Reject
+          </button>
+        ) : (
+          <button
+            className="px-4 py-2 bg-green-600 text-white mt-5 rounded ml-2"
+            onClick={handleReject}
+          >
+            Approve
+          </button>
+        )}
       </div>
     </div>
   );

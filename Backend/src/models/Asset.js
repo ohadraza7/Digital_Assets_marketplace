@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import User from "./User.js";
+import AdminLog from "./AdminLog.js";
 
 const assetSchema = new mongoose.Schema(
   {
@@ -30,6 +31,8 @@ const assetSchema = new mongoose.Schema(
 
     assetUrl: { type: String, required: true },
     secureUrl: { type: String },
+
+    previewUrl: { type: String },
 
     publicId: { type: String, required: true },
 

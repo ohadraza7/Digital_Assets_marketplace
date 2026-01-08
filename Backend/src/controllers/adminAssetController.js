@@ -1,9 +1,8 @@
 import Asset from "../models/Asset.js";
-import AdminLog from "../models/Asset.js";
+import AdminLog from "../models/AdminLog.js";
 import User from "../models/User.js";
 import { sendEmail } from "../utils/emailService.js";
-
-// import Order from "../models/Order.js";
+import Order from "../models/Order.js";
 
 // Get Dashboard Stats
 
@@ -13,15 +12,10 @@ export const getDashboardStats = async (req, res) => {
     const totalAssets = await Asset.countDocuments();
     const pendingAssets = await Asset.countDocuments({ status: "pending" });
 
-    // // Sum all completed order revenue
-    // const revenueData = await Order.aggregate([
-    //   { $match: { status: "completed" } },
-    //   { $group: { _id: null, total: { $sum: "$amount" } } },
-    // ]);
-
-    // const totalRevenue = revenueData[0]?.total || 0;
-
-    const totalRevenue = 0;
+    // Sum all completed order revenue
+    const orders = await Order.find();
+    const totalRevenue = orders.reduce((sum, o) => sum + (o.price || 0), 0);
+    const totalOrders = await Order.countDocuments();
 
     const recentActivity = await AdminLog.find()
       .sort({ createdAt: -1 })
@@ -30,6 +24,7 @@ export const getDashboardStats = async (req, res) => {
     res.json({
       totalUsers,
       totalAssets,
+      totalOrders,
       pendingAssets,
       totalRevenue,
       recentActivity,
@@ -89,9 +84,9 @@ export const approveAsset = async (req, res) => {
     }
 
     asset.status = "approved";
-    asset.reviewNotes = req.body.notes || "";
-    asset.reviewedBy = req.user._id;
-    asset.reviewedAt = new Date();
+    asset.notes = req.body.notes || "";
+    asset.approvedBy = req.user._id;
+    asset.rejectedAt = new Date();
 
     await AdminLog.create({
       admin: req.user._id,
@@ -125,9 +120,9 @@ export const rejectAsset = async (req, res) => {
     }
 
     asset.status = "rejected";
-    asset.reviewNotes = req.body.notes || "No reason provided";
-    asset.reviewedBy = req.user._id;
-    asset.reviewedAt = new Date();
+    asset.rejectionReason = req.body.notes || "No reason provided";
+    asset.rejectedBy = req.user._id;
+    asset.rejectedAt = new Date();
 
     await AdminLog.create({
       admin: req.user._id,
@@ -288,6 +283,11 @@ export const suspendUser = async (req, res) => {
       message: `Your account has been suspended. Reason: ${reason}`,
       type: "ban",
     });
+    await AdminLog.create({
+      admin: req.user._id,
+      action: `Suspended user: ${user.name}`,
+      user: user._id,
+    });
 
     await user.save();
 
@@ -325,6 +325,11 @@ export const unsuspendUser = async (req, res) => {
     user.notifications.push({
       message: "Your account has been reinstated",
       type: "system",
+    });
+    await AdminLog.create({
+      admin: req.user._id,
+      action: `Reinstated user: ${user.name}`,
+      user: user._id,
     });
 
     await user.save();

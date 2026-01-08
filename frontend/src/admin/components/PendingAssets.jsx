@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export default function PendingAssets() {
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
 
@@ -65,12 +66,14 @@ export default function PendingAssets() {
               </td>
 
               <td className="p-3">
-                <Link
-                  to={`/admin/review/${asset._id}`}
-                  className="px-3 py-1 bg-blue-600 text-white rounded"
+                <button
+                  className="btn"
+                  onClick={() => {
+                    navigate(`/admin/review/${asset._id}`);
+                  }}
                 >
                   Review
-                </Link>
+                </button>
               </td>
             </tr>
           ))}
