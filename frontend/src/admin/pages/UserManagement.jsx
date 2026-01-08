@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getUsers, suspendUser, unsuspendUser } from "../services/adminUserApi";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 export default function UserManagement() {
   const [users, setUsers] = useState([]);
@@ -27,24 +28,24 @@ export default function UserManagement() {
   const handleSuspend = async (userId) => {
     const reason = prompt("Enter suspension reason:");
 
-    if (!reason) return alert("Suspension reason is required");
+    if (!reason) return toast.err("Suspension reason is required");
 
     try {
       await suspendUser(userId, reason);
-      alert("User suspended & notified");
+      toast.success("User suspended & notified");
       fetchUsers();
     } catch {
-      alert("Failed to suspend user");
+      toast.err("Failed to suspend user");
     }
   };
 
   const handleUnsuspend = async (userId) => {
     try {
       await unsuspendUser(userId);
-      alert("User reinstated");
+      toast.success("User reinstated");
       fetchUsers();
     } catch {
-      alert("Failed to unsuspend user");
+      toast.err("Failed to unsuspend user");
     }
   };
 

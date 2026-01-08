@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
+import toast from "react-hot-toast";
 
 export default function ReviewAsset() {
   const { id } = useParams();
@@ -23,8 +24,9 @@ export default function ReviewAsset() {
           },
         }
       );
+      toast.success("Asset approved successfully");
 
-      navigate("/admin");
+      navigate(-1);
     } catch (err) {
       console.error("Failed to approve asset", err);
     }
@@ -43,8 +45,9 @@ export default function ReviewAsset() {
           },
         }
       );
+      toast.success("Asset Reject successfully");
 
-      navigate("/admin");
+      navigate(-1);
     } catch (err) {
       console.error("Failed to reject asset", err);
     }
