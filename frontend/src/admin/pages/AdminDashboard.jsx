@@ -13,7 +13,7 @@ export default function AdminDashboard() {
   const fetchDashboard = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:5000/api/admin/dashboard/stats",
+        "http://localhost:5050/api/admin/dashboard/stats",
         {
           headers: { Authorization: `Bearer ${token}` },
         }

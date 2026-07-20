@@ -15,7 +15,7 @@ export default function ReviewAsset() {
   const handleApprove = async () => {
     try {
       await axios.put(
-        `http://localhost:5000/api/admin/assets/review/${id}/approve`,
+        `http://localhost:5050/api/admin/assets/review/${id}/approve`,
         { notes: reviewNotes },
         {
           headers: {
@@ -33,7 +33,7 @@ export default function ReviewAsset() {
   const handleReject = async () => {
     try {
       await axios.put(
-        `http://localhost:5000/api/admin/assets/review/${id}/reject`,
+        `http://localhost:5050/api/admin/assets/review/${id}/reject`,
         {
           notes: reviewNotes,
         },
@@ -54,7 +54,7 @@ export default function ReviewAsset() {
     const fetchAsset = async () => {
       try {
         const res = await axios.get(
-          `http://localhost:5000/api/admin/assets/review/${id}`,
+          `http://localhost:5050/api/admin/assets/review/${id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

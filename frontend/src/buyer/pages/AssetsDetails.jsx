@@ -22,7 +22,7 @@ export default function AssetDetails() {
         console.log("Fetching details for asset ID:", id);
 
         const res = await axios.get(
-          `http://localhost:5000/api/assets/${id}/details`
+          `http://localhost:5050/api/assets/${id}/details`
         );
 
         setAsset(res.data);

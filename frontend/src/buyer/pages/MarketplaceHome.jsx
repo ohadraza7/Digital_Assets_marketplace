@@ -9,7 +9,7 @@ export default function MarketplaceHome() {
 
   const fetchAssets = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/assets/public", {
+      const res = await axios.get("http://localhost:5050/api/assets/public", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },

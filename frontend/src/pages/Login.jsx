@@ -44,7 +44,7 @@ export default function Login() {
   };
 
   return (
-    <div className="max-w-md mx-auto">
+    <div className="max-w-md mx-auto my-50">
       <div className="card">
         <h2 className="text-xl font-semibold mb-4">Sign in</h2>
 

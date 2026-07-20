@@ -12,7 +12,7 @@ export default function PendingAssets() {
     const fetchPendingAssets = async () => {
       try {
         const res = await axios.get(
-          "http://localhost:5000/api/admin/assets/pending",
+          "http://localhost:5050/api/admin/assets/pending",
           {
             headers: {
               Authorization: `Bearer ${token}`,

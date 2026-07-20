@@ -7,7 +7,7 @@ export default function Reports() {
 
   const fetchReports = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/admin/reports", {
+      const res = await axios.get("http://localhost:5050/api/admin/reports", {
         headers: {
           Authorization: `Bearer ${token}`,
         },

@@ -1,7 +1,7 @@
 import axios from "axios";
 import api from "../../services/api";
 
-const API = `http://localhost:5000/api/admin`;
+const API = `http://localhost:5050/api/admin`;
 
 const authHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem("token")}`,

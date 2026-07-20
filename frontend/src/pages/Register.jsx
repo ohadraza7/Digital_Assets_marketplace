@@ -32,7 +32,7 @@ export default function Register() {
   };
 
   return (
-    <div className="max-w-md mx-auto">
+    <div className="max-w-md my-50 mx-auto">
       <div className="card">
         <h2 className="text-xl font-semibold mb-4">Create an account</h2>
 

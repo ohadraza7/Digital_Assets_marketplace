@@ -14,7 +14,7 @@ export default function ApprovedAssets() {
   const fetchApprovedAssets = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:5000/api/admin/assets/approved",
+        "http://localhost:5050/api/admin/assets/approved",
         {
           headers: {
             Authorization: `Bearer ${token}`,

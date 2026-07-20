@@ -14,7 +14,7 @@ export default function RejectedAssets() {
   const fetchRejectedAssets = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:5000/api/admin/assets/rejected",
+        "http://localhost:5050/api/admin/assets/rejected",
         {
           headers: {
             Authorization: `Bearer ${token}`,
