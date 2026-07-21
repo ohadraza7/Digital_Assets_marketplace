@@ -1,6 +1,7 @@
 import { useContext, useMemo } from "react";
 import { CartContext } from "../../context/CartContext";
 import toast from "react-hot-toast";
+import api from "../../services/api";
 
 
 export default function Checkout() {
@@ -17,7 +18,7 @@ export default function Checkout() {
   const total = subtotal + tax + platformFee;
 
   const handleCheckout = async () => {
-    const res = await axios.post("checkout/create-session");
+    const res = await api.post("checkout/create-session");
 
     window.location.href = res.data.url;
   };

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../../services/api";
 
 export default function UploadAsset() {
   // const [previewURL, setPreviewURL] = useState("");
@@ -55,8 +55,8 @@ export default function UploadAsset() {
       setUploading(true);
       setProgress(0);
 
-      const res = await axios.post(
-        "http://localhost:5000/api/assets/upload",
+      const res = await api.post(
+        "/assets/upload",
         formData,
         {
           headers: {
