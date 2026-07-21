@@ -18,8 +18,17 @@ export const addToCart = async (req, res) => {
   if (!cart) cart = await Cart.create({ buyer: buyerId, items: [] });
 
   // Prevent duplicate asset entry
-  if (cart.items.some((i) => i.asset.toString() === assetId))
-    return res.json({ message: "Already in cart" });
+  if (cart.items.some((i) => i.asset.toString() === assetId)) {
+    const populatedCart = await Cart.findById(cart._id).populate(
+      "items.asset",
+      "title price previewUrl category"
+    );
+    return res.json({
+      success: true,
+      cart: populatedCart,
+      message: "Already in cart",
+    });
+  }
 
   cart.items.push({
     asset: assetId,
@@ -28,7 +37,12 @@ export const addToCart = async (req, res) => {
 
   await cart.save();
 
-  res.json({ success: true, cart });
+  const populatedCart = await Cart.findById(cart._id).populate(
+    "items.asset",
+    "title price previewUrl category"
+  );
+
+  res.json({ success: true, cart: populatedCart });
 };
 
 // remove DELETE /api/buyer/cart/remove/:assetId

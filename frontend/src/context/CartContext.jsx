@@ -13,12 +13,10 @@ export default function CartProvider({ children }) {
   };
 
   const addToCart = async (assetId) => {
-    const res = await api.post("/buyer/cart/add", { assetId });
-    setCart(res.data.items);
-    toast.success("Asset added to cart!");
-
-    console.log("Added to cart:", res);
-  };
+  const res = await api.post("/buyer/cart/add", { assetId });
+  setCart(res.data.cart.items);   
+  toast.success("Asset added to cart!");
+};
 
   const removeFromCart = async (assetId) => {
     try {

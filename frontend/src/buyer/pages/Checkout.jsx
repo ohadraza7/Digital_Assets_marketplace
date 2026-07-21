@@ -8,10 +8,10 @@ export default function Checkout() {
   const { cart } = useContext(CartContext);
 
   // PRICE SUMMARY
-  const subtotal = useMemo(
-    () => cart?.reduce((sum, i) => sum + (i.price || 0), 0),
-    [cart]
-  );
+const subtotal = useMemo(
+  () => cart?.reduce((sum, i) => sum + (i.price || 0), 0) ?? 0,
+  [cart]
+);
 
   const platformFee = subtotal * 0.05;
   const tax = subtotal * 0.12;
