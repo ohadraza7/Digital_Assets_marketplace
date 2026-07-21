@@ -1,24 +1,13 @@
-import axios from "axios";
 import api from "../../services/api";
 
-const API = `http://localhost:5050/api/admin`;
-
-const authHeaders = () => ({
-  Authorization: `Bearer ${localStorage.getItem("token")}`,
-});
-
 export const suspendUser = (userId, reason) =>
-  axios.put(
-    `${API}/users/${userId}/suspend`,
-    { reason },
-    { headers: authHeaders() }
-  );
+  api.put(`/admin/users/${userId}/suspend`, { reason });
 
 export const unsuspendUser = (userId) =>
-  axios.put(`${API}/users/${userId}/unsuspend`, {}, { headers: authHeaders() });
+  api.put(`/admin/users/${userId}/unsuspend`, {});
 
 export const getUsers = () =>
-  axios.get(`${API}/users`, { headers: authHeaders() });
+  api.get(`/admin/users`);
 
 export const getUserById = (userId) =>
-  axios.get(`${API}/users/${userId}`, { headers: authHeaders() });
+  api.get(`/admin/users/${userId}`);

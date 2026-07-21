@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../../services/api"
 
 export default function ReviewAsset() {
   const { id } = useParams();
@@ -14,8 +14,8 @@ export default function ReviewAsset() {
 
   const handleApprove = async () => {
     try {
-      await axios.put(
-        `http://localhost:5050/api/admin/assets/review/${id}/approve`,
+      await api.put(
+        `/admin/assets/review/${id}/approve`,
         { notes: reviewNotes },
         {
           headers: {
@@ -32,8 +32,8 @@ export default function ReviewAsset() {
 
   const handleReject = async () => {
     try {
-      await axios.put(
-        `http://localhost:5050/api/admin/assets/review/${id}/reject`,
+      await api.put(
+        `/admin/assets/review/${id}/reject`,
         {
           notes: reviewNotes,
         },
@@ -53,8 +53,8 @@ export default function ReviewAsset() {
   useEffect(() => {
     const fetchAsset = async () => {
       try {
-        const res = await axios.get(
-          `http://localhost:5050/api/admin/assets/review/${id}`,
+        const res = await api.get(
+          `/admin/assets/review/${id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

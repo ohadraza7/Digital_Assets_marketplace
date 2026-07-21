@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import api from "../../services/api";
 
 export default function Reports() {
   const [data, setData] = useState(null);
@@ -7,7 +8,7 @@ export default function Reports() {
 
   const fetchReports = async () => {
     try {
-      const res = await axios.get("http://localhost:5050/api/admin/reports", {
+      const res = await api.get("/admin/reports", {
         headers: {
           Authorization: `Bearer ${token}`,
         },

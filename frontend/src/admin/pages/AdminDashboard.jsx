@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import api from "../../services/api";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -12,8 +13,8 @@ export default function AdminDashboard() {
 
   const fetchDashboard = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:5050/api/admin/dashboard/stats",
+      const res = await api.get(
+        "/admin/dashboard/stats",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
