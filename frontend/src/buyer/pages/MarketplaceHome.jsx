@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import AssetCard from "../components/AssetCard";
+import api from "../../services/api";
 
 export default function MarketplaceHome() {
   const [assets, setAssets] = useState([]);
@@ -9,7 +10,7 @@ export default function MarketplaceHome() {
 
   const fetchAssets = async () => {
     try {
-      const res = await axios.get("http://localhost:5050/api/assets/public", {
+      const res = await api.get("/assets/public", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import api from "../../services/api";
 
 export default function RejectedAssets() {
   const [assets, setAssets] = useState([]);
@@ -13,14 +14,11 @@ export default function RejectedAssets() {
 
   const fetchRejectedAssets = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:5050/api/admin/assets/rejected",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await api.get("/admin/assets/rejected", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       setAssets(res.data.assets);
     } catch (err) {

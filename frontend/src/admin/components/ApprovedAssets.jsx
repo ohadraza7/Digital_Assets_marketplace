@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../services/api";
 
 export default function ApprovedAssets() {
   const [assets, setAssets] = useState([]);
@@ -13,12 +13,10 @@ export default function ApprovedAssets() {
 
   const fetchApprovedAssets = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:5050/api/admin/assets/approved",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+      const res = await api.get("/admin/assets/approved", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
         }
       );
 

@@ -5,6 +5,7 @@ import axios from "axios";
 import { useContext } from "react";
 import { CartContext } from "../../context/CartContext";
 import toast from "react-hot-toast";
+import api from "../../services/api";
 
 export default function AssetDetails() {
   const { addToCart } = useContext(CartContext);
@@ -21,8 +22,8 @@ export default function AssetDetails() {
       try {
         console.log("Fetching details for asset ID:", id);
 
-        const res = await axios.get(
-          `http://localhost:5050/api/assets/${id}/details`
+        const res = await api.get(
+          `/assets/${id}/details`
         );
 
         setAsset(res.data);

@@ -1,7 +1,7 @@
 import { useContext, useMemo } from "react";
 import { CartContext } from "../../context/CartContext";
 import toast from "react-hot-toast";
-import axios from "../../services/api";
+
 
 export default function Checkout() {
   const { cart } = useContext(CartContext);

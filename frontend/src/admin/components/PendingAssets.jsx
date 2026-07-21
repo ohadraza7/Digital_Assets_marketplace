@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Link } from "react-router-dom";
+import api from "../../services/api";
 
 export default function PendingAssets() {
   const [assets, setAssets] = useState([]);
@@ -11,12 +11,10 @@ export default function PendingAssets() {
   useEffect(() => {
     const fetchPendingAssets = async () => {
       try {
-        const res = await axios.get(
-          "http://localhost:5050/api/admin/assets/pending",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+        const res = await api.get("/admin/assets/pending", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
           }
         );
 

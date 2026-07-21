@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect } from "react";
-import axios from "../services/api";
+import api from "../services/api";
 import toast from "react-hot-toast";
 
 export const CartContext = createContext();
@@ -8,12 +8,12 @@ export default function CartProvider({ children }) {
   const [cart, setCart] = useState([]);
 
   const loadCart = async () => {
-    const res = await axios.get("/buyer/cart");
+    const res = await api.get("/buyer/cart");
     setCart(res.data.items || []);
   };
 
   const addToCart = async (assetId) => {
-    const res = await axios.post("/buyer/cart/add", { assetId });
+    const res = await api.post("/buyer/cart/add", { assetId });
     setCart(res.data.items);
     toast.success("Asset added to cart!");
 
@@ -22,7 +22,7 @@ export default function CartProvider({ children }) {
 
   const removeFromCart = async (assetId) => {
     try {
-      const res = await axios.delete(`/buyer/cart/remove/${assetId}`);
+      const res = await api.delete(`/buyer/cart/remove/${assetId}`);
 
       const updatedItems = Array.isArray(res.data.cart?.items)
         ? res.data.cart.items

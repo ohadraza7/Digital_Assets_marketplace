@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import axios from "../../services/api";
+import api from "../../services/api";
 
 export default function MyPurchases() {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    axios.get("buyer/purchases").then((res) => {
+    api.get("/buyer/purchases").then((res) => {
       setOrders(res.data.orders);
-      // console.log("response" + res);
+      // console.log("response" + res); 
     });
   }, []);
 
