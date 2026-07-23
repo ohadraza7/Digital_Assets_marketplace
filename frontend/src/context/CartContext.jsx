@@ -8,29 +8,14 @@ export default function CartProvider({ children }) {
   const [cart, setCart] = useState([]);
 
   const loadCart = async () => {
-    const res = await api.get("/buyer/cart");
-    setCart(res.data.items || []);
-  };
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    if (user?.role !== "buyer") return;
 
-  const addToCart = async (assetId) => {
-  const res = await api.post("/buyer/cart/add", { assetId });
-  setCart(res.data.cart.items);   
-  toast.success("Asset added to cart!");
-};
-
-  const removeFromCart = async (assetId) => {
     try {
-      const res = await api.delete(`/buyer/cart/remove/${assetId}`);
-
-      const updatedItems = Array.isArray(res.data.cart?.items)
-        ? res.data.cart.items
-        : [];
-      console.log("Response from remove:", res);
-      console.log("Removed from cart:", updatedItems);
-
-      setCart(updatedItems);
+      const res = await api.get("/buyer/cart");
+      setCart(res.data.items || []);
     } catch (err) {
-      console.log("Remove from cart failed", err);
+      console.error("Failed to fetch cart", err);
     }
   };
 
@@ -38,6 +23,29 @@ export default function CartProvider({ children }) {
     const token = localStorage.getItem("token");
     if (token) loadCart();
   }, []);
+
+  const addToCart = async (assetId) => {
+    try {
+      const res = await api.post("/buyer/cart/add", { assetId });
+      setCart(res.data.cart.items);
+      toast.success("Asset added to cart!");
+    } catch (err) {
+      console.error("Add to cart failed", err);
+      toast.error("Could not add to cart");
+    }
+  };
+
+  const removeFromCart = async (assetId) => {
+    try {
+      const res = await api.delete(`/buyer/cart/remove/${assetId}`);
+      const updatedItems = Array.isArray(res.data.cart?.items)
+        ? res.data.cart.items
+        : [];
+      setCart(updatedItems);
+    } catch (err) {
+      console.error("Remove from cart failed", err);
+    }
+  };
 
   return (
     <CartContext.Provider value={{ cart, addToCart, removeFromCart }}>

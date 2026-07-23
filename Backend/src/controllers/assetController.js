@@ -2,6 +2,11 @@ import Asset from "../models/Asset.js";
 import cloudinary from "../config/cloudinary.js";
 
 export const uploadAsset = async (req, res) => {
+
+    console.log("=== UPLOAD DEBUG ===");
+  console.log("req.files:", req.files);
+  console.log("req.body:", req.body);
+  console.log("====================");
   try {
     const assetFile = req.files?.assetFile?.[0];
     const previewImage = req.files?.previewImage?.[0];
@@ -75,7 +80,7 @@ export const getPublicAssets = async (req, res) => {
               text: "Digi Assets",
             },
           },
-          { gravity: "south_east", opacity: 80, x: 10, y: 10 },
+          { gravity: "south_east", opacity: 100, x: 10, y: 10 },
           // { effect: "blur:200" },
         ],
         secure: true,
@@ -147,5 +152,39 @@ export const getAssetDetails = async (req, res) => {
   } catch (err) {
     console.error("Asset details error", err);
     res.status(500).json({ message: "Failed to load details" });
+  }
+};
+
+// GET /api/assets/mine — seller's own uploaded assets
+export const getMyAssets = async (req, res) => {
+  try {
+    const assets = await Asset.find({ seller: req.user._id })
+      .sort({ createdAt: -1 });
+
+    const assetsWithPreview = assets.map((asset) => {
+      let previewUrl = null;
+      if (asset.publicId) {
+        previewUrl = cloudinary.url(asset.publicId, {
+          transformation: [{ width: 200, crop: "limit", quality: "60" }],
+          secure: true,
+        });
+      }
+
+      return {
+        _id: asset._id,
+        title: asset.title,
+        type: asset.fileType,
+        category: asset.category,
+        price: asset.price,
+        status: asset.status,
+        previewUrl,
+        createdAt: asset.createdAt,
+      };
+    });
+
+    res.json({ success: true, assets: assetsWithPreview });
+  } catch (err) {
+    console.error("Get My Assets Error:", err);
+    res.status(500).json({ message: "Failed to load your assets" });
   }
 };

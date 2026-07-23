@@ -1,5 +1,5 @@
 import Asset from "../models/Asset.js";
-import AdminLog from "../models/Asset.js";
+import AdminLog from "../models/AdminLog.js";
 import User from "../models/User.js";
 import { sendEmail } from "../utils/emailService.js";
 
@@ -78,20 +78,29 @@ export const getAssetForReview = async (req, res) => {
 
 export const approveAsset = async (req, res) => {
   try {
-    const asset = await Asset.findById(req.params.id);
+    const existing = await Asset.findById(req.params.id);
 
-    if (!asset) {
+
+    if (!existing) {
       return res.status(404).json({ message: "Asset not found" });
     }
 
-    if (asset.status === "approved") {
+    if (existing.status === "approved") {
       return res.status(400).json({ message: "Asset already approved" });
     }
 
-    asset.status = "approved";
-    asset.reviewNotes = req.body.notes || "";
-    asset.reviewedBy = req.user._id;
-    asset.reviewedAt = new Date();
+    const asset = await Asset.findByIdAndUpdate(
+      req.params.id,
+      {
+        status: "approved",
+        rejectionReason: "",
+        approvedBy: req.user._id,
+        approvedAt: new Date(),
+      },
+      { new: true, runValidators: false }
+    );
+
+    await asset.save({ validateModifiedOnly: true });
 
     await AdminLog.create({
       admin: req.user._id,
@@ -99,7 +108,6 @@ export const approveAsset = async (req, res) => {
       asset: asset._id,
     });
 
-    await asset.save();
     res.json({
       message: "Asset approved successfully",
       asset,
@@ -125,9 +133,12 @@ export const rejectAsset = async (req, res) => {
     }
 
     asset.status = "rejected";
-    asset.reviewNotes = req.body.notes || "No reason provided";
-    asset.reviewedBy = req.user._id;
-    asset.reviewedAt = new Date();
+    asset.rejectionReason = req.body.notes || "No reason provided";
+    asset.rejectedBy = req.user._id;
+    asset.rejectedAt = new Date();
+
+    await asset.save({ validateModifiedOnly: true });
+
 
     await AdminLog.create({
       admin: req.user._id,
@@ -135,7 +146,6 @@ export const rejectAsset = async (req, res) => {
       asset: asset._id,
     });
 
-    await asset.save();
 
     res.json({
       message: "Asset rejected",

@@ -20,23 +20,23 @@ export default function AssetCard({ asset }) {
     }
     addToCart(asset._id);
   };
+
   return (
-    <div className="h-full bg-white shadow rounded p-3 h-auto border select-none">
+    <div className="h-full flex flex-col bg-white shadow rounded p-3 border select-none">
       {/* Secure Preview */}
-      <div>
+      <div className="w-full aspect-square overflow-hidden rounded">
         {asset?.category === "photo" ? (
           <img
             src={asset.previewUrl}
             alt={asset.title}
-            className="w-full  object-cover rounded "
+            className="w-full h-full object-cover"
             draggable={false}
             onContextMenu={(e) => e.preventDefault()}
           />
         ) : (
           <video
             src={asset.previewUrl}
-            alt={asset.title}
-            className="w-full rounded object-cover"
+            className="w-full h-full object-cover"
             muted
             loop
             disablePictureInPicture
@@ -49,47 +49,42 @@ export default function AssetCard({ asset }) {
       </div>
 
       {/* Meta */}
+      <div className="mt-2 space-y-1 space-x-2 flex-1 flex flex-col">
 
-      <div className="mt-2 space-y-1 space-x-2">
-        <span className="text-xs px-2 py-1 bg-gray-200 rounded">
-          {asset?.seller?.isVerifiedCreator ? (
-            <span className="text-green-500 ">Verified Creator</span>
-          ) : (
-            "Creator"
-          )}
-        </span>
-        <span className="text-xs px-2 py-1 bg-gray-200 rounded">
-          {asset.category}
-        </span>
-        <span className="text-xs px-2 py-1 bg-gray-200 rounded">
-          {asset?.type}
-        </span>
 
         <h3 className="font-semibold mt-1">{asset.title}</h3>
+  <span className="font-bold">${asset.price}</span>
+
 
         <p className="text-sm text-gray-500">
           {asset?.seller?.name || "Creator"}
         </p>
+        <span className="text-xs px-2 py-1 bg-gray-200 rounded">
+          {asset?.seller?.isVerifiedCreator ? (
+            <span className="text-green-500">Verified Creator</span>
+          ) : (
+            <span className="text-red-500">Unverified Creator</span>
+          )}
+        </span>
 
-        <div className="flex justify-between  mt-2">
-          <span className="font-bold">${asset.price}</span>
+<div className="flex flex-col gap-2 mt-auto pt-2">
 
-          <div className="space-x-4 items-right flex ">
-            <button
-              className="px-4 py-2.5 rounded bg-black text-white"
-              onClick={handleAddToCartClick}
-            >
-              Add Cart
-            </button>
+  <div className="flex gap-2">
+    <button
+      className="flex-1 px-3 py-2 rounded bg-black text-white text-sm"
+      onClick={handleAddToCartClick}
+    >
+      Add Cart
+    </button>
 
-            <button
-              className=" rounded btn"
-              onClick={() => navigate(`/marketplace/asset/${asset._id}`)}
-            >
-              View Details
-            </button>
-          </div>
-        </div>
+    <button
+      className="flex-1 px-3 py-2 rounded btn text-sm"
+      onClick={() => navigate(`/marketplace/asset/${asset._id}`)}
+    >
+      View Details
+    </button>
+  </div>
+</div>
       </div>
     </div>
   );

@@ -1,14 +1,11 @@
+import toast from "react-hot-toast";
 import { useState } from "react";
 import api from "../../services/api";
 
 export default function UploadAsset() {
-  // const [previewURL, setPreviewURL] = useState("");
-
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
-
-  const [slug, setSlug] = useState("");
 
   const [form, setForm] = useState({
     title: "",
@@ -33,6 +30,7 @@ export default function UploadAsset() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     if (!assetFile || !previewImage) {
       alert("Please upload asset file & preview image");
@@ -41,7 +39,13 @@ export default function UploadAsset() {
 
     const formData = new FormData();
 
-    Object.entries(form).forEach(([key, value]) => formData.append(key, value));
+    // Append everything from `form` EXCEPT price/isFree, which need
+    // special handling below. Appending them twice caused values like
+    // price: ["19000", "19000"] to reach the backend.
+    Object.entries(form).forEach(([key, value]) => {
+      if (key === "price" || key === "isFree") return;
+      formData.append(key, value);
+    });
 
     formData.append("price", form.isFree ? 0 : form.price);
     formData.append("isFree", JSON.stringify(form.isFree));
@@ -55,19 +59,15 @@ export default function UploadAsset() {
       setUploading(true);
       setProgress(0);
 
-      const res = await api.post(
-        "/assets/upload",
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          onUploadProgress: (evt) => {
-            const percent = Math.round((evt.loaded * 100) / evt.total);
-            setProgress(percent);
-          },
-        }
-      );
+      const res = await api.post("/assets/upload", formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        onUploadProgress: (evt) => {
+          const percent = Math.round((evt.loaded * 100) / evt.total);
+          setProgress(percent);
+        },
+      });
 
       console.log("Upload success:", res.data);
       alert("Asset submitted for review ✔");
@@ -87,7 +87,13 @@ export default function UploadAsset() {
       setPreviewImage(null);
     } catch (err) {
       console.error("Upload failed", err);
-      alert("Upload failed ❌");
+      // Surface the real backend message instead of a generic one,
+      // so validation errors (e.g. missing file, bad format) are visible
+      // without needing devtools.
+      const message =
+        err.response?.data?.message || "Upload failed. Please try again.";
+      setError(message);
+      alert(message);
     }
 
     setUploading(false);
@@ -95,10 +101,6 @@ export default function UploadAsset() {
 
   return (
     <div className="mx-auto bg-white p-8 rounded-lg shadow">
-      {/* {previewURL && (
-        <img src={previewURL} className="h-32 rounded border mb-2" />
-      )} */}
-
       {uploading && (
         <div className="w-full bg-gray-200 rounded h-3">
           <div
@@ -108,7 +110,8 @@ export default function UploadAsset() {
         </div>
       )}
 
-      {/* {error && <p className="text-red-600">{error}</p>} */}
+      {error && <p className="text-red-600 mb-4">{error}</p>}
+
       <h1 className="text-3xl font-bold mb-6">Upload New Asset</h1>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -228,6 +231,7 @@ export default function UploadAsset() {
             <label className="block font-medium mb-1">Preview Image</label>
             <input
               type="file"
+              accept="image/*"
               onChange={(e) => setPreviewImage(e.target.files[0])}
               className="border-2 border-dashed rounded px-2 py-1"
               required

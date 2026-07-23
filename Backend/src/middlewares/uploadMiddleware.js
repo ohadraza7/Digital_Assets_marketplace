@@ -6,8 +6,12 @@ const storage = new CloudinaryStorage({
   cloudinary,
   params: {
     folder: "digital-assets",
-    resource_type: "auto", // image, video, audio
-    allowed_formats: ["jpg", "png", "mp4", "mp3", "wav"],
+    resource_type: "auto",
+    allowed_formats: [
+      "jpg", "jpeg", "png", "webp", "gif",
+      "mp4", "mov", "mp3", "wav",
+      "pdf", "zip", "psd", "ai", "svg",
+    ],
   },
 });
 
