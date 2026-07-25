@@ -1,6 +1,7 @@
 import express from "express";
 import Stripe from "stripe";
 import Order from "../models/Order.js";
+import Asset from "../models/Asset.js";
 
 const router = express.Router();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -36,6 +37,13 @@ router.post(
       order.paymentRef = session.payment_intent;
       order.stripePaymentId = session.payment_intent;
       await order.save();
+
+      const populatedOrder = await Order.findById(order._id).populate("items.asset");
+      for (const item of populatedOrder.items) {
+      await Asset.findByIdAndUpdate(item.asset._id, {
+      $inc: { salesCount: 1, downloads: 0 },
+        });
+      } 
 
       console.log("Order marked as PAID");
     }
