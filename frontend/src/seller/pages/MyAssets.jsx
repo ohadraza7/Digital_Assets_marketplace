@@ -9,7 +9,7 @@ export default function MyAssets() {
   useEffect(() => {
     const fetchMyAssets = async () => {
       try {
-        const res = await api.get("/assets/mine"); // adjust to your actual endpoint
+        const res = await api.get("/seller/mine"); // adjust to your actual endpoint
         setAssets(res.data.assets || []);
       } catch (err) {
         console.log("Failed to load assets", err);

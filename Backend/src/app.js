@@ -6,6 +6,7 @@ import authRoutes from "./routes/authRoutes.js";
 import assetRoutes from "./routes/assetRoutes.js";
 import { v2 as cloudinary } from "cloudinary"; //tempra
 import adminRoutes from "./routes/adminRoutes.js";
+import sellerRoutes from "./routes/sellerRoutes.js";
 import buyerRoutes from "./routes/buyerRoutes.js";
 import checkoutRoutes from "./routes/buyerRoutes.js";
 import stripeWebhookRoute from "./routes/stripeWebhook.js";
@@ -25,7 +26,8 @@ app.use(cors());
 app.use("/webhook-stripe", stripeWebhookRoute);
 
 app.use(express.json());
-
+app.use("/api/user", assetRoutes);
+app.use("/api/seller", sellerRoutes);
 app.use("/api/assets", assetRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);

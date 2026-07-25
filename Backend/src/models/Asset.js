@@ -18,6 +18,7 @@ const assetSchema = new mongoose.Schema(
     price: { type: Number, required: true },
 
     downloads: { type: Number, default: 0 },
+    license:{ type: String, required: true },
 
     rating: {
       average: { type: Number, default: 0 },
@@ -41,7 +42,7 @@ const assetSchema = new mongoose.Schema(
       ref: "User",
       populate: {
         path: "seller",
-        select: "name country isVerifiedCreator",
+        select: "status name country isVerifiedCreator",
       },
       required: true,
     },

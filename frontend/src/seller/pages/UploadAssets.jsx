@@ -42,13 +42,10 @@ export default function UploadAsset() {
     // Append everything from `form` EXCEPT price/isFree, which need
     // special handling below. Appending them twice caused values like
     // price: ["19000", "19000"] to reach the backend.
-    Object.entries(form).forEach(([key, value]) => {
-      if (key === "price" || key === "isFree") return;
-      formData.append(key, value);
-    });
 
-    formData.append("price", form.isFree ? 0 : form.price);
-    formData.append("isFree", JSON.stringify(form.isFree));
+    
+    Object.entries(form).forEach(([key, value]) => formData.append(key, value));
+
 
     formData.append("assetFile", assetFile);
     formData.append("previewImage", previewImage);
@@ -59,7 +56,7 @@ export default function UploadAsset() {
       setUploading(true);
       setProgress(0);
 
-      const res = await api.post("/assets/upload", formData, {
+      const res = await api.post("/seller/upload/asset", formData, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -69,9 +66,7 @@ export default function UploadAsset() {
         },
       });
 
-      console.log("Upload success:", res.data);
-      alert("Asset submitted for review ✔");
-
+      toast.success("Asset uploaded successfully! Awaiting admin approval.");
       // reset form
       setForm({
         title: "",
@@ -93,7 +88,7 @@ export default function UploadAsset() {
       const message =
         err.response?.data?.message || "Upload failed. Please try again.";
       setError(message);
-      alert(message);
+      toast.error(message);
     }
 
     setUploading(false);

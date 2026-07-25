@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: ["active", "suspended", "pending"],
-      default: "active",
+      default: "pending",
     },
 
     // PROFILE
@@ -57,7 +57,7 @@ const userSchema = new mongoose.Schema(
     // Suspension
     suspendedReason: { type: String, default: null },
     suspendedAt: { type: Date, default: null },
-    isSuspended: { type: Boolean, default: false },
+    isSuspended: { type: Boolean, default: true },
 
     // Notifications
     notifications: [
@@ -75,4 +75,4 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("User", userSchema);
+export default mongoose.models.User || mongoose.model("User", userSchema);

@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import api from "../../services/api";
+import{useNavigate} from "react-router-dom";
 
 export default function Reports() {
   const [data, setData] = useState(null);
   const token = localStorage.getItem("token");
+  const navigate = useNavigate();
 
   const fetchReports = async () => {
     try {
@@ -28,6 +30,12 @@ export default function Reports() {
 
   return (
     <div className="p-8 space-y-6">
+            <button
+        onClick={() => navigate(-1)}
+        className="px-3 py-1 bg-gray-200 rounded mb-4"
+      >
+        ← Back
+      </button>
       <h1 className="text-2xl font-bold">Platform Analysis & Reports</h1>
       {/* KPI CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

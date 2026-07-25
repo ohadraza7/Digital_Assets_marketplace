@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import api from "../../services/api";
+import { Link } from "react-router-dom";
+
 
 export default function RejectedAssets() {
   const [assets, setAssets] = useState([]);
@@ -44,6 +45,7 @@ export default function RejectedAssets() {
             <th className="p-3 text-left">Creator</th>
             <th className="p-3 text-left">Reason</th>
             <th className="p-3 text-left">Rejected On</th>
+            <th className="p-3 text-left">Action</th>
           </tr>
         </thead>
 
@@ -55,6 +57,14 @@ export default function RejectedAssets() {
               <td className="p-3 text-red-600">{asset.rejectionReason}</td>
               <td className="p-3">
                 {new Date(asset.updatedAt).toLocaleDateString()}
+              </td>
+              <td className="p-3">
+                <Link
+                  to={`/admin/review/${asset._id}`}
+                  className="px-3 py-1 bg-blue-600 text-white rounded"
+                >
+                  Review
+                </Link>
               </td>
             </tr>
           ))}

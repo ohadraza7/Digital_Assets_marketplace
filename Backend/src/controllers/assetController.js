@@ -1,61 +1,73 @@
 import Asset from "../models/Asset.js";
 import cloudinary from "../config/cloudinary.js";
+import User from "../models/User.js";
 
-export const uploadAsset = async (req, res) => {
-
-    console.log("=== UPLOAD DEBUG ===");
-  console.log("req.files:", req.files);
-  console.log("req.body:", req.body);
-  console.log("====================");
+// Get logged-in user's notifications
+export const getMyNotifications = async (req, res) => {
   try {
-    const assetFile = req.files?.assetFile?.[0];
-    const previewImage = req.files?.previewImage?.[0];
+    const user = await User.findById(req.user._id).select("notifications");
 
-    if (!assetFile || !previewImage) {
-      return res.status(400).json({
-        message: "Asset file & preview image are required",
-      });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
 
-    const { title, description, category, price, tags, license, isFree } =
-      req.body;
+    // newest first
+    const notifications = [...user.notifications].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
 
-    const asset = await Asset.create({
-      title,
-      description,
-      category,
-      price: isFree ? 0 : price,
-      license,
-      isFree,
+    const unreadCount = notifications.filter((n) => !n.read).length;
 
-      tags: tags?.split(",").map((t) => t.trim()),
+    res.json({ notifications, unreadCount });
+  } catch (err) {
+    console.error("Get notifications error:", err);
+    res.status(500).json({ message: "Failed to load notifications" });
+  }
+};
 
-      // Cloudinary + Multer paths
-      assetUrl: assetFile.path,
-      previewUrl: previewImage.path,
+// Mark a single notification as read
+export const markNotificationRead = async (req, res) => {
+  try {
+    const { notificationId } = req.params;
 
-      // store metadata
-      fileType: assetFile.mimetype,
-      fileSize: assetFile.size,
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
 
-      // optional — stored if available
-      publicId: assetFile.filename || assetFile.public_id,
-      secureUrl: assetFile.secure_url || assetFile.path,
+    const notification = user.notifications.id(notificationId);
+    if (!notification) {
+      return res.status(404).json({ message: "Notification not found" });
+    }
 
-      seller: req.user._id,
-      status: "pending", // marketplace workflow
+    notification.read = true;
+    await user.save({ validateModifiedOnly: true });
+
+    res.json({ message: "Marked as read", notification });
+  } catch (err) {
+    console.error("Mark notification read error:", err);
+    res.status(500).json({ message: "Failed to update notification" });
+  }
+};
+
+// Mark all as read
+export const markAllNotificationsRead = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    user.notifications.forEach((n) => {
+      n.read = true;
     });
 
-    res.status(201).json({
-      message: "Asset submitted for review",
-      asset,
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      message: "Upload failed",
-      error: error.message,
-    });
+    await user.save({ validateModifiedOnly: true });
+
+    res.json({ message: "All notifications marked as read" });
+  } catch (err) {
+    console.error("Mark all read error:", err);
+    res.status(500).json({ message: "Failed to update notifications" });
   }
 };
 
@@ -63,12 +75,41 @@ export const uploadAsset = async (req, res) => {
 
 export const getPublicAssets = async (req, res) => {
   try {
-    const assets = await Asset.find({ status: "approved" })
-      .select("title price category fileType publicId seller createdAt")
-      .populate("seller", "name country isVerified")
-      .sort({ createdAt: -1 });
+    const assets = await Asset.aggregate([
+      { $match: { status: "approved" } },
+      {
+        $lookup: {
+          from: "users",
+          localField: "seller",
+          foreignField: "_id",
+          as: "seller",
+        },
+      },
+      { $unwind: "$seller" },
+      {
+        $match: {
+          "seller.isSuspended": { $ne: true },
+        },
+      },
+      { $sort: { createdAt: -1 } },
+      {
+        $project: {
+          title: 1,
+          price: 1,
+          fileType: 1,
+          category: 1,
+          publicId: 1,
+          createdAt: 1,
+          seller: {
+            _id: "$seller._id",
+            name: "$seller.name",
+            country: "$seller.country",
+            isVerifiedCreator: "$seller.isVerifiedCreator",
+          },
+        },
+      },
+    ]);
 
-    // attach preview URL PER ASSET
     const assetsWithPreview = assets.map((asset) => {
       const previewUrl = cloudinary.url(asset.publicId, {
         transformation: [
@@ -80,8 +121,7 @@ export const getPublicAssets = async (req, res) => {
               text: "Digi Assets",
             },
           },
-          { gravity: "south_east", opacity: 100, x: 10, y: 10 },
-          // { effect: "blur:200" },
+          { gravity: "south_east", opacity: 80, x: 10, y: 10 },
         ],
         secure: true,
       });
@@ -102,7 +142,7 @@ export const getPublicAssets = async (req, res) => {
       assets: assetsWithPreview,
     });
   } catch (err) {
-    console.log("Get Public Assets Error:", err);
+    console.error("Get Public Assets Error:", err);
     res.status(500).json({ message: "Failed to load assets" });
   }
 };
@@ -122,7 +162,7 @@ export const getAssetDetails = async (req, res) => {
     // Generate secure preview
     const previewUrl = cloudinary.url(asset.publicId, {
       transformation: [
-        { width: 900, quality: "45", crop: "limit" },
+        { width: 900, quality: "100", crop: "limit" },
         {
           overlay: {
             font_family: "Arial",
@@ -130,7 +170,7 @@ export const getAssetDetails = async (req, res) => {
             text: "PREVIEW ONLY",
           },
         },
-        { gravity: "south_east", opacity: 60, x: 10, y: 10 },
+        { gravity: "south_east", opacity: 100, x: 10, y: 10 },
         { effect: "blur:120" },
       ],
       secure: true,
@@ -144,6 +184,7 @@ export const getAssetDetails = async (req, res) => {
       price: asset.price,
       type: asset.fileType,
       tags: asset.tags,
+      license: asset.license,
       seller: asset.seller,
       createdAt: asset.createdAt,
       previewUrl,
@@ -152,39 +193,5 @@ export const getAssetDetails = async (req, res) => {
   } catch (err) {
     console.error("Asset details error", err);
     res.status(500).json({ message: "Failed to load details" });
-  }
-};
-
-// GET /api/assets/mine — seller's own uploaded assets
-export const getMyAssets = async (req, res) => {
-  try {
-    const assets = await Asset.find({ seller: req.user._id })
-      .sort({ createdAt: -1 });
-
-    const assetsWithPreview = assets.map((asset) => {
-      let previewUrl = null;
-      if (asset.publicId) {
-        previewUrl = cloudinary.url(asset.publicId, {
-          transformation: [{ width: 200, crop: "limit", quality: "60" }],
-          secure: true,
-        });
-      }
-
-      return {
-        _id: asset._id,
-        title: asset.title,
-        type: asset.fileType,
-        category: asset.category,
-        price: asset.price,
-        status: asset.status,
-        previewUrl,
-        createdAt: asset.createdAt,
-      };
-    });
-
-    res.json({ success: true, assets: assetsWithPreview });
-  } catch (err) {
-    console.error("Get My Assets Error:", err);
-    res.status(500).json({ message: "Failed to load your assets" });
   }
 };
