@@ -2,10 +2,10 @@ import React from "react";
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import BuyerNavbar from "../buyer/components/BuyerNavbar";
+import NotificationBell from "./NotificationBell";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
-  // console.log(user.name);
 
   return (
     <nav className=" shadow-sm bg-gray-400 ">
@@ -21,6 +21,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           {user ? (
             <>
+              <NotificationBell />
               <span className="text-lx text-gray-700">
                 Hi, {user.name || user.email}
               </span>
