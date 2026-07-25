@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import api from "../../services/api";
+import { Link } from "react-router-dom";
+
 
 export default function ApprovedAssets() {
   const [assets, setAssets] = useState([]);
@@ -44,6 +46,7 @@ export default function ApprovedAssets() {
             <th className="p-3 text-left">Creator</th>
             <th className="p-3 text-left">Category</th>
             <th className="p-3 text-left">Approved On</th>
+            <th className="p-3 text-left">Action</th>
           </tr>
         </thead>
 
@@ -55,6 +58,15 @@ export default function ApprovedAssets() {
               <td className="p-3">{asset.category}</td>
               <td className="p-3">
                 {new Date(asset.updatedAt).toLocaleDateString()}
+              </td>
+
+              <td>
+                                <Link
+                  to={`/admin/review/${asset._id}`}
+                  className="px-3 py-1 bg-blue-600 text-white rounded"
+                >
+                  Review
+                </Link>
               </td>
             </tr>
           ))}
