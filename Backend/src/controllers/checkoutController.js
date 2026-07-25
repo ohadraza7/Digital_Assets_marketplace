@@ -8,7 +8,7 @@ export const createCheckoutSession = async (req, res) => {
     const buyerId = req.user.id;
     const cart = await Cart.findOne({ buyer: buyerId }).populate(
       "items.asset",
-      "title price"
+      "title price seller"
     );
 
     if (!cart || cart.items.length === 0) {

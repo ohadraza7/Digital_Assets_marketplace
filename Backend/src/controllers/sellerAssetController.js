@@ -3,6 +3,7 @@ import User from "../models/User.js";
 import cloudinary from "../config/cloudinary.js";
 import  upload  from "../middlewares/uploadMiddleware.js";
 import multer from "multer";
+import Order from "../models/Order.js";
 
 export const getSellerDashboardStats = async (req, res) => {
   try {
@@ -196,5 +197,49 @@ export const updateSellerProfile = async (req, res) => {
   } catch (err) {
     console.error("Update seller profile error:", err);
     res.status(500).json({ message: "Failed to update profile" });
+  }
+};
+
+export const getSellerEarnings = async (req, res) => {
+  try {
+    const sellerId = req.user._id;
+
+    const earnings = await Order.aggregate([
+      { $match: { status: "paid" } },
+      { $unwind: "$items" },
+      { $match: { "items.seller": sellerId } },
+      {
+        $group: {
+          _id: {
+            year: { $year: "$createdAt" },
+            month: { $month: "$createdAt" },
+          },
+          totalEarnings: { $sum: "$items.price" },
+          totalSales: { $sum: 1 },
+        },
+      },
+      { $sort: { "_id.year": -1, "_id.month": -1 } },
+    ]);
+
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December",
+    ];
+
+    const formatted = earnings.map((e) => ({
+      month: `${monthNames[e._id.month - 1]} ${e._id.year}`,
+      amount: e.totalEarnings,
+      sales: e.totalSales,
+    }));
+
+    const totalLifetimeEarnings = earnings.reduce((sum, e) => sum + e.totalEarnings, 0);
+
+    res.json({
+      earnings: formatted,
+      totalLifetimeEarnings,
+    });
+  } catch (err) {
+    console.error("Get seller earnings error:", err);
+    res.status(500).json({ message: "Failed to load earnings" });
   }
 };
