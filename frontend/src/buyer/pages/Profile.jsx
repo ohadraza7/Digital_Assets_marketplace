@@ -71,22 +71,24 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="p-6 max-w-5xl mx-auto animate-pulse space-y-4">
-        <div className="h-8 bg-gray-200 rounded w-1/3" />
-        <div className="h-64 bg-gray-200 rounded" />
+      <div className="max-w-5xl mx-auto px-6 py-8 animate-pulse space-y-4 font-body">
+        <div className="h-8 bg-[#F1F0EC] rounded w-1/3" />
+        <div className="h-64 bg-[#F1F0EC] rounded-2xl" />
       </div>
     );
   }
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto px-6 py-8 font-body">
       {/* Page Header */}
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold">My Profile</h1>
+        <h1 className="font-display text-2xl font-bold text-[#17171B]">
+          My Profile
+        </h1>
 
         <button
           onClick={() => setEditing(!editing)}
-          className="px-4 py-2 rounded-lg bg-black text-white text-sm hover:bg-gray-800"
+          className="px-4 py-2 rounded-full bg-[#17171B] text-white text-sm font-medium hover:bg-[#4F3DF5] transition-colors"
         >
           {editing ? "Cancel" : "Edit Profile"}
         </button>
@@ -94,48 +96,58 @@ export default function Profile() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* LEFT – Profile Card */}
-        <div className="bg-white rounded-xl shadow p-6 text-center">
+        <div className="bg-white border border-[#E6E4DF] rounded-2xl p-6 text-center">
           <img
             src={user?.avatarUrl || "https://i.pravatar.cc/150"}
             alt="Profile"
-            className="w-32 h-32 rounded-full mx-auto mb-4 object-cover"
+            className="w-28 h-28 rounded-full mx-auto mb-4 object-cover border border-[#E6E4DF]"
           />
 
-          <h2 className="text-lg font-semibold">{user?.name}</h2>
-          <p className="text-gray-500 text-sm">{user?.email}</p>
+          <h2 className="font-semibold text-[#17171B]">{user?.name}</h2>
+          <p className="text-[#6B6B76] text-sm">{user?.email}</p>
 
           {memberSince && (
-            <p className="text-xs text-gray-400 mt-2">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-[#B8B6AF] mt-2">
               Member since {memberSince}
             </p>
           )}
 
-          <div className="mt-6 border-t pt-4 text-sm text-gray-600 space-y-2">
-            <p>
-              Total Orders: <span className="font-semibold">{stats.totalOrders}</span>
-            </p>
-            <p>
-              Assets Purchased:{" "}
-              <span className="font-semibold">{stats.totalPurchases}</span>
-            </p>
-            <p>
-              Total Spent: <span className="font-semibold">${stats.totalSpent}</span>
-            </p>
+          <div className="mt-6 border-t border-[#E6E4DF] pt-4 text-sm text-[#6B6B76] space-y-2.5">
+            <div className="flex justify-between">
+              <span>Total Orders</span>
+              <span className="font-mono font-semibold text-[#17171B]">
+                {stats.totalOrders}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>Assets Purchased</span>
+              <span className="font-mono font-semibold text-[#17171B]">
+                {stats.totalPurchases}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>Total Spent</span>
+              <span className="font-mono font-semibold text-[#17171B]">
+                ${stats.totalSpent}
+              </span>
+            </div>
           </div>
         </div>
 
         {/* RIGHT – Profile Details */}
         <div className="lg:col-span-2 space-y-6">
           {/* Personal Information */}
-          <div className="bg-white rounded-xl shadow p-6">
-            <h3 className="text-lg font-semibold mb-4">Personal Information</h3>
+          <div className="bg-white border border-[#E6E4DF] rounded-2xl p-6">
+            <h3 className="font-semibold text-[#17171B] mb-4">
+              Personal Information
+            </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-sm text-gray-500">Full Name</label>
+                <label className="text-sm text-[#6B6B76]">Full Name</label>
                 <input
                   name="name"
-                  className="w-full border rounded-lg px-3 py-2 mt-1"
+                  className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 mt-1 disabled:bg-[#FAFAF8] disabled:text-[#6B6B76]"
                   value={form.name}
                   onChange={handleChange}
                   disabled={!editing}
@@ -143,19 +155,19 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="text-sm text-gray-500">Email</label>
+                <label className="text-sm text-[#6B6B76]">Email</label>
                 <input
-                  className="w-full border rounded-lg px-3 py-2 mt-1 bg-gray-100"
+                  className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 mt-1 bg-[#FAFAF8] text-[#6B6B76]"
                   value={user?.email || ""}
                   disabled
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="text-sm text-gray-500">Country</label>
+                <label className="text-sm text-[#6B6B76]">Country</label>
                 <input
                   name="country"
-                  className="w-full border rounded-lg px-3 py-2 mt-1"
+                  className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 mt-1 disabled:bg-[#FAFAF8] disabled:text-[#6B6B76]"
                   value={form.country}
                   onChange={handleChange}
                   disabled={!editing}
@@ -165,13 +177,13 @@ export default function Profile() {
           </div>
 
           {/* Bio */}
-          <div className="bg-white rounded-xl shadow p-6">
-            <h3 className="text-lg font-semibold mb-4">About</h3>
+          <div className="bg-white border border-[#E6E4DF] rounded-2xl p-6">
+            <h3 className="font-semibold text-[#17171B] mb-4">About</h3>
 
             <textarea
               name="bio"
               rows="4"
-              className="w-full border rounded-lg px-3 py-2"
+              className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 disabled:bg-[#FAFAF8] disabled:text-[#6B6B76]"
               value={form.bio}
               onChange={handleChange}
               disabled={!editing}
@@ -185,7 +197,7 @@ export default function Profile() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400"
+                className="px-6 py-2.5 rounded-full bg-[#17171B] text-white text-sm font-semibold hover:bg-[#4F3DF5] transition-colors disabled:bg-[#D9D7D1]"
               >
                 {saving ? "Saving..." : "Save Changes"}
               </button>
