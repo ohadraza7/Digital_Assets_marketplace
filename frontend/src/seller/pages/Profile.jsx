@@ -68,76 +68,103 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="p-6 max-w-5xl mx-auto animate-pulse space-y-4">
-        <div className="h-8 bg-gray-200 rounded w-1/3" />
-        <div className="h-64 bg-gray-200 rounded" />
+      <div className="max-w-5xl mx-auto px-6 py-10 animate-pulse space-y-4 font-body">
+        <div className="h-8 bg-[#F1F0EC] rounded w-1/3" />
+        <div className="h-72 bg-[#F1F0EC] rounded-2xl" />
       </div>
     );
   }
 
+  const isVerified = user?.isVerifiedCreator;
+
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      {/* Page Header */}
+    <div className="max-w-5xl mx-auto px-6 py-10 font-body">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .font-body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'IBM Plex Mono', monospace; }
+      `}</style>
+
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold">Seller Profile</h1>
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6B6B76] mb-1">
+            Creator Credential
+          </p>
+          <h1 className="font-display text-2xl font-bold text-[#17171B]">
+            Seller Profile
+          </h1>
+        </div>
 
         <button
           onClick={() => setEditing(!editing)}
-          className="px-4 py-2 rounded-lg bg-black text-white text-sm hover:bg-gray-800"
+          className="px-4 py-2 rounded-full bg-[#17171B] text-white text-sm font-medium hover:bg-[#4F3DF5] transition-colors"
         >
           {editing ? "Cancel" : "Edit Profile"}
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* LEFT – Profile Card */}
-        <div className="bg-white rounded-xl shadow p-6 text-center">
+        {/* LEFT – ID CARD */}
+        <div className="relative bg-[#17171B] text-white rounded-2xl p-6 overflow-hidden">
+          {/* perforated edge on right, like a tear-off card stub */}
+          <div className="absolute top-0 right-0 h-full w-px border-r border-dashed border-white/20" />
+          <div className="absolute -right-2 top-6 w-4 h-4 rounded-full bg-[#FAFAF8]" />
+          <div className="absolute -right-2 bottom-6 w-4 h-4 rounded-full bg-[#FAFAF8]" />
+
+          <div className="flex justify-between items-start mb-6">
+            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/50">
+              Creator ID
+            </span>
+            <span
+              className={`font-mono text-[9px] uppercase tracking-widest px-2 py-1 rounded rotate-3 border ${
+                isVerified
+                  ? "border-emerald-400 text-emerald-400"
+                  : "border-amber-400 text-amber-400"
+              }`}
+            >
+              {isVerified ? "Verified" : "Pending"}
+            </span>
+          </div>
+
           <img
             src={user?.avatarUrl || "https://i.pravatar.cc/150"}
             alt="Profile"
-            className="w-32 h-32 rounded-full mx-auto mb-4 object-cover"
+            className="w-24 h-24 rounded-full object-cover border-2 border-white/20 mb-4"
           />
 
-          <h2 className="text-lg font-semibold">{user?.name}</h2>
-          <p className="text-gray-500 text-sm">Digital Asset Seller</p>
+          <h2 className="font-display text-xl font-bold">{user?.name}</h2>
+          <p className="text-white/50 text-sm mb-6">
+            {form.specialization || "Digital Asset Seller"}
+          </p>
 
-          <div className="mt-4">
-            {user?.isVerifiedCreator ? (
-              <span className="inline-block px-3 py-1 text-xs rounded-full bg-green-100 text-green-700 font-medium">
-                Verified Seller
-              </span>
-            ) : (
-              <span className="inline-block px-3 py-1 text-xs rounded-full bg-yellow-100 text-yellow-700 font-medium">
-                Pending Verification
-              </span>
-            )}
-          </div>
-
-          <div className="mt-6 border-t pt-4 text-sm text-gray-600 space-y-2">
-            <p>
-              Assets Uploaded: <span className="font-semibold">{stats.totalAssets}</span>
-            </p>
-            <p>
-              Total Sales: <span className="font-semibold">{stats.totalSales}</span>
-            </p>
-            <p>
-              Total Earnings: <span className="font-semibold">${stats.totalEarnings}</span>
-            </p>
+          <div className="space-y-3 border-t border-white/10 pt-4">
+            <div className="flex justify-between text-sm">
+              <span className="text-white/50">Assets Uploaded</span>
+              <span className="font-mono font-semibold">{stats.totalAssets}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-white/50">Total Sales</span>
+              <span className="font-mono font-semibold">{stats.totalSales}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-white/50">Total Earnings</span>
+              <span className="font-mono font-semibold">${stats.totalEarnings}</span>
+            </div>
           </div>
         </div>
 
-        {/* RIGHT – Profile Details */}
+        {/* RIGHT – Details */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Personal Information */}
-          <div className="bg-white rounded-xl shadow p-6">
-            <h3 className="text-lg font-semibold mb-4">Personal Information</h3>
+          <div className="bg-white border border-[#E6E4DF] rounded-2xl p-6">
+            <h3 className="font-semibold text-[#17171B] mb-4">Personal Information</h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-sm text-gray-500">Full Name</label>
+                <label className="text-sm text-[#6B6B76]">Full Name</label>
                 <input
                   name="name"
-                  className="w-full border rounded-lg px-3 py-2 mt-1"
+                  className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 mt-1 disabled:bg-[#FAFAF8] disabled:text-[#6B6B76]"
                   value={form.name}
                   onChange={handleChange}
                   disabled={!editing}
@@ -145,19 +172,19 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="text-sm text-gray-500">Email</label>
+                <label className="text-sm text-[#6B6B76]">Email</label>
                 <input
-                  className="w-full border rounded-lg px-3 py-2 mt-1 bg-gray-100"
+                  className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 mt-1 bg-[#FAFAF8] text-[#6B6B76]"
                   value={user?.email || ""}
                   disabled
                 />
               </div>
 
               <div>
-                <label className="text-sm text-gray-500">Country</label>
+                <label className="text-sm text-[#6B6B76]">Country</label>
                 <input
                   name="country"
-                  className="w-full border rounded-lg px-3 py-2 mt-1"
+                  className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 mt-1 disabled:bg-[#FAFAF8] disabled:text-[#6B6B76]"
                   value={form.country}
                   onChange={handleChange}
                   disabled={!editing}
@@ -165,10 +192,10 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="text-sm text-gray-500">Specialization</label>
+                <label className="text-sm text-[#6B6B76]">Specialization</label>
                 <input
                   name="specialization"
-                  className="w-full border rounded-lg px-3 py-2 mt-1"
+                  className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 mt-1 disabled:bg-[#FAFAF8] disabled:text-[#6B6B76]"
                   value={form.specialization}
                   onChange={handleChange}
                   disabled={!editing}
@@ -177,10 +204,10 @@ export default function Profile() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="text-sm text-gray-500">Portfolio URL</label>
+                <label className="text-sm text-[#6B6B76]">Portfolio URL</label>
                 <input
                   name="portfolioUrl"
-                  className="w-full border rounded-lg px-3 py-2 mt-1"
+                  className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 mt-1 disabled:bg-[#FAFAF8] disabled:text-[#6B6B76]"
                   value={form.portfolioUrl}
                   onChange={handleChange}
                   disabled={!editing}
@@ -190,47 +217,41 @@ export default function Profile() {
             </div>
           </div>
 
-          {/* Seller Bio */}
-          <div className="bg-white rounded-xl shadow p-6">
-            <h3 className="text-lg font-semibold mb-4">Seller Bio</h3>
-
+          <div className="bg-white border border-[#E6E4DF] rounded-2xl p-6">
+            <h3 className="font-semibold text-[#17171B] mb-4">Seller Bio</h3>
             <textarea
               name="bio"
               rows="4"
-              className="w-full border rounded-lg px-3 py-2"
+              className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 disabled:bg-[#FAFAF8] disabled:text-[#6B6B76]"
               value={form.bio}
               onChange={handleChange}
               disabled={!editing}
             />
           </div>
 
-          {/* Account Status */}
-          <div className="bg-white rounded-xl shadow p-6">
-            <h3 className="text-lg font-semibold mb-4">Account Status</h3>
-
+          <div className="bg-white border border-[#E6E4DF] rounded-2xl p-6">
+            <h3 className="font-semibold text-[#17171B] mb-4">Account Status</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
-                <label className="text-gray-500">Status</label>
+                <label className="text-[#6B6B76]">Status</label>
                 <input
-                  className="w-full border rounded-lg px-3 py-2 mt-1 bg-gray-100 capitalize"
+                  className="w-full border border-[#E6E4DF] rounded-lg px-3 py-2 mt-1 bg-[#FAFAF8] text-[#6B6B76] capitalize"
                   value={user?.status || ""}
                   disabled
                 />
               </div>
             </div>
-
-            <p className="text-xs text-gray-500 mt-4">
+            <p className="text-xs text-[#6B6B76] mt-4">
               Payment and payout details will be available once that feature is set up.
             </p>
           </div>
 
-          {/* Save Button */}
           {editing && (
             <div className="flex justify-end">
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400"
+                className="px-6 py-2.5 rounded-full bg-[#17171B] text-white text-sm font-semibold hover:bg-[#4F3DF5] transition-colors disabled:bg-[#D9D7D1]"
               >
                 {saving ? "Saving..." : "Save Changes"}
               </button>

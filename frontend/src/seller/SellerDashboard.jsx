@@ -1,12 +1,11 @@
 import SellerSidebar from "./component/SellerSidebar";
-import { Routes, Route, Router, Navigate } from "react-router-dom";
 import { Outlet } from "react-router-dom";
 
 export default function SellerDashboard() {
   return (
-    <div className="flex min-h-screen  ">
+    <div className="flex min-h-screen bg-[#FAFAF8]">
       <SellerSidebar />
-      <main className=" flex-1   ">
+      <main className="flex-1 overflow-x-hidden">
         <Outlet />
       </main>
     </div>

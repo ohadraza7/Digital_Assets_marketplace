@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Link, Links } from "react-router-dom";
-import React from "react";
+import { Link, useLocation } from "react-router-dom";
 import {
   FaBars,
   FaBox,
@@ -10,8 +9,9 @@ import {
   FaUser,
 } from "react-icons/fa";
 
-export default function SellerSidebar({ children }) {
+export default function SellerSidebar() {
   const [isOpen, setIsOpen] = useState(true);
+  const location = useLocation();
 
   const menus = [
     { title: "Dashboard", icon: <FaBox />, path: "/seller" },
@@ -23,33 +23,55 @@ export default function SellerSidebar({ children }) {
 
   return (
     <div
-      className={` sticky top-0 bg-gray-900 text-white h-screen p-1 pt-8 relative duration-300 
-        ${isOpen ? "w-40" : "w-12"}`}
+      className={`sticky top-0 bg-[#17171B] text-white h-screen pt-8 relative duration-300 flex-shrink-0
+        ${isOpen ? "w-52" : "w-16"}`}
     >
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .font-mono { font-family: 'IBM Plex Mono', monospace; }
+      `}</style>
+
       {/* Toggle Button */}
       <FaBars
-        className={`absolute   cursor-pointer -right-3 top-9 bg-white text-gray-900 
-          rounded-full p-1 border border-gray-300 ${!isOpen && "rotate-90"}`}
-        size={25}
+        className={`absolute cursor-pointer -right-3 top-9 bg-white text-[#17171B]
+          rounded-full p-1.5 shadow-md ${!isOpen && "rotate-90"} transition-transform`}
+        size={24}
         onClick={() => setIsOpen(!isOpen)}
       />
 
-      {/* Sidebar Menu */}
-      <div className="mt-10 flex flex-col gap-6">
-        {menus.map((menu, index) => (
-          <Link
-            to={menu.path}
-            key={index}
-            className="flex items-center gap-4 p-2 hover:bg-gray-700 cursor-pointer rounded-md duration-100"
-          >
-            <span className="text-xl">{menu.icon}</span>
+      {/* Brand */}
+      <div className="px-4 mb-8">
+        {isOpen ? (
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
+            Seller Studio
+          </p>
+        ) : (
+          <div className="w-2 h-2 rounded-full bg-[#4F3DF5] mx-auto" />
+        )}
+      </div>
 
-            {/* Title hides on collapse */}
-            <span className={`${!isOpen && "hidden"} text-md `}>
-              {menu.title}
-            </span>
-          </Link>
-        ))}
+      {/* Sidebar Menu */}
+      <div className="flex flex-col gap-1 px-2">
+        {menus.map((menu, index) => {
+          const active = location.pathname === menu.path;
+          return (
+            <Link
+              to={menu.path}
+              key={index}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                active
+                  ? "bg-white text-[#17171B] font-medium"
+                  : "text-white/60 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <span className="text-base flex-shrink-0">{menu.icon}</span>
+              <span className={`${!isOpen && "hidden"} whitespace-nowrap`}>
+                {menu.title}
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

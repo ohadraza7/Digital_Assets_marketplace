@@ -24,53 +24,76 @@ export default function Earning() {
 
   if (loading) {
     return (
-      <div className="p-6 animate-pulse space-y-4">
-        <div className="h-8 bg-gray-200 rounded w-1/4" />
-        <div className="h-48 bg-gray-200 rounded" />
+      <div className="max-w-2xl mx-auto px-6 py-10 animate-pulse space-y-4 font-body">
+        <div className="h-8 bg-[#F1F0EC] rounded w-1/3" />
+        <div className="h-96 bg-[#F1F0EC] rounded-2xl" />
       </div>
     );
   }
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold">Earnings</h1>
-        <div className="text-right">
-          <p className="text-sm text-gray-500">Lifetime Earnings</p>
-          <p className="text-xl font-bold">${totalLifetimeEarnings}</p>
-        </div>
-      </div>
+    <div className="max-w-2xl mx-auto px-6 py-10 font-body">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .font-body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'IBM Plex Mono', monospace; }
+      `}</style>
 
-      <div className="bg-white rounded-xl shadow p-6">
-        {earnings.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-6">
-            No earnings yet — sales will appear here once assets are purchased.
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6B6B76] mb-1 text-center">
+        Statement of Earnings
+      </p>
+      <h1 className="font-display text-2xl font-bold text-[#17171B] text-center mb-8">
+        Earnings
+      </h1>
+
+      {/* Receipt tape */}
+      <div className="bg-white border border-[#E6E4DF] rounded-2xl shadow-[0_2px_20px_-8px_rgba(23,23,27,0.15)] overflow-hidden">
+        <div className="p-6 border-b border-dashed border-[#E6E4DF] text-center">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#6B6B76] mb-2">
+            Lifetime Earnings
           </p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-gray-600">
-                <th className="pb-3">Month</th>
-                <th className="pb-3">Sales</th>
-                <th className="pb-3">Earnings</th>
-              </tr>
-            </thead>
-            <tbody>
-              {earnings.map((item, i) => (
-                <tr key={i} className="border-t">
-                  <td className="py-3">{item.month}</td>
-                  <td className="py-3">{item.sales}</td>
-                  <td className="py-3 font-semibold">${item.amount}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+          <p className="font-mono text-4xl font-bold text-[#17171B]">
+            ${totalLifetimeEarnings}
+          </p>
+        </div>
 
-        <div className="mt-6 text-gray-600 text-sm">
-          Payouts are processed monthly after verification.
+        <div className="p-6">
+          {earnings.length === 0 ? (
+            <p className="text-sm text-[#6B6B76] text-center py-8">
+              No earnings yet — sales will appear here once assets are purchased.
+            </p>
+          ) : (
+            <div className="font-mono text-sm">
+              <div className="flex justify-between text-[10px] uppercase tracking-widest text-[#6B6B76] pb-3 border-b border-dashed border-[#E6E4DF]">
+                <span>Month</span>
+                <span>Sales</span>
+                <span>Amount</span>
+              </div>
+              {earnings.map((item, i) => (
+                <div
+                  key={i}
+                  className="flex justify-between py-3 border-b border-dashed border-[#E6E4DF] last:border-0"
+                >
+                  <span className="text-[#17171B]">{item.month}</span>
+                  <span className="text-[#6B6B76]">×{item.sales}</span>
+                  <span className="font-semibold text-[#17171B]">${item.amount}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="px-6 pb-6">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#B8B6AF] text-center">
+            *** End of statement ***
+          </p>
         </div>
       </div>
+
+      <p className="text-xs text-[#6B6B76] text-center mt-5">
+        Payouts are processed monthly after verification.
+      </p>
     </div>
   );
 }
