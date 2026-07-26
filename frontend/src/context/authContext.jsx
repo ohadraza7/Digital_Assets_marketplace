@@ -68,7 +68,7 @@ export function AuthProvider({ children }) {
       return data;
     } catch (err) {
       setError(err?.response?.data?.message || err.message);
-      toast.error(err?.response?.data?.message || "Login failed");
+    
       throw err;
     }
   };

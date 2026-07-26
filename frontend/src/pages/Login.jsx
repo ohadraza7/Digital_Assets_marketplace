@@ -11,37 +11,34 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
-  const submit = async (e) => {
-    e.preventDefault();
-    setErr("");
-    setLoading(true);
+const submit = async (e) => {
+  e.preventDefault();
+  setErr("");
+  setLoading(true);
 
-    try {
-      await login(form.email, form.password);
+  try {
+    const data = await login(form.email, form.password);
+    setLoading(false);
 
-      setLoading(false);
+    const role = data.user.role;
+    console.log("Role after login:", role);
 
-      console.log("Role after login:", user.role);
-      if (user.role === "creator") {
-        console.log("Navigating to Creator Dashboard");
-        navigate("/seller");
-      } else if (user.role === "buyer") {
-        console.log("Navigating to buyer dashboard");
-        navigate("/buyer");
-      } else if (user.role === "admin") {
-        navigate("/admin");
-        console.log("Navigating to Admin Dashboard");
-      } else {
-        console.log("Navigating to Home Page");
-        navigate("/marketplace");
-      }
-    } catch (error) {
-      setErr(
-        error.response?.data?.message || "Login failed. Please try again."
-      );
-      setLoading(false);
+    if (role === "creator") {
+      navigate("/seller");
+    } else if (role === "buyer") {
+      navigate("/buyer");
+    } else if (role === "admin") {
+      navigate("/admin");
+    } else {
+      navigate("/marketplace");
     }
-  };
+  } catch (error) {
+    setErr(
+      error.response?.data?.message || "Login failed. Please try again."
+    );
+    setLoading(false);
+  }
+};
 
   return (
     <div className="max-w-md mx-auto my-50">

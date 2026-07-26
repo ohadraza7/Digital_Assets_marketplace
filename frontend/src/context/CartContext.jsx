@@ -7,17 +7,17 @@ export const CartContext = createContext();
 export default function CartProvider({ children }) {
   const [cart, setCart] = useState([]);
 
-  const loadCart = async () => {
-    const user = JSON.parse(localStorage.getItem("user") || "null");
-    if (user?.role !== "buyer") return;
+const loadCart = async () => {
+  const role = localStorage.getItem("role");
+  if (role !== "buyer") return;
 
-    try {
-      const res = await api.get("/buyer/cart");
-      setCart(res.data.items || []);
-    } catch (err) {
-      console.error("Failed to fetch cart", err);
-    }
-  };
+  try {
+    const res = await api.get("/buyer/cart");
+    setCart(res.data.items || []);
+  } catch (err) {
+    console.error("Failed to fetch cart", err);
+  }
+};
 
   useEffect(() => {
     const token = localStorage.getItem("token");
