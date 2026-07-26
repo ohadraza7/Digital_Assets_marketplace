@@ -120,26 +120,95 @@ export const getMyPurchases = async (req, res) => {
 
 // GET /api/buyer/download/:assetId
 
+// controller — back to returning JSON, but this is fine now since we're not window.open-ing this endpoint directly
 export const downloadPurchasedAsset = async (req, res) => {
-  const buyerId = req.user.id;
-  const { assetId } = req.params;
+  try {
+    const buyerId = req.user.id;
+    const { assetId } = req.params;
 
-  const hasPurchased = await Order.findOne({
-    buyer: buyerId,
-    status: "paid",
-    "items.asset": assetId,
-  });
-
-  if (!hasPurchased)
-    return res.status(403).json({
-      success: false,
-      message: "You do not own this asset.",
+    const hasPurchased = await Order.findOne({
+      buyer: buyerId,
+      status: "paid",
+      "items.asset": assetId,
     });
 
-  const asset = await Asset.findById(assetId);
+    if (!hasPurchased) {
+      return res.status(403).json({ success: false, message: "You do not own this asset." });
+    }
 
-  res.json({
-    success: true,
-    downloadUrl: asset.secureUrl, // FULL QUALITY
-  });
+    const asset = await Asset.findById(assetId);
+    if (!asset) {
+      return res.status(404).json({ success: false, message: "Asset not found" });
+    }
+
+    res.json({
+      success: true,
+      downloadUrl: asset.secureUrl,
+      title: asset.title,       // ← added
+      fileType: asset.fileType, // optional, useful if you want to append the correct extension
+    });
+  } catch (err) {
+    console.error("Download error:", err);
+    res.status(500).json({ success: false, message: "Download failed" });
+  }
+};
+
+export const getBuyerProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select(
+      "name email bio country avatarUrl status createdAt"
+    );
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const paidOrders = await Order.find({
+      buyer: req.user._id,
+      status: "paid",
+    }).select("totalAmount items");
+
+    const totalPurchases = paidOrders.reduce(
+      (sum, order) => sum + order.items.length,
+      0
+    );
+    const totalSpent = paidOrders.reduce(
+      (sum, order) => sum + (order.totalAmount || 0),
+      0
+    );
+
+    res.json({
+      user,
+      stats: {
+        totalOrders: paidOrders.length,
+        totalPurchases,
+        totalSpent,
+      },
+    });
+  } catch (err) {
+    console.error("Get buyer profile error:", err);
+    res.status(500).json({ message: "Failed to load profile" });
+  }
+};
+
+export const updateBuyerProfile = async (req, res) => {
+  try {
+    const { name, bio, country } = req.body;
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (name !== undefined) user.name = name;
+    if (bio !== undefined) user.bio = bio;
+    if (country !== undefined) user.country = country;
+
+    await user.save({ validateModifiedOnly: true });
+
+    res.json({ message: "Profile updated", user });
+  } catch (err) {
+    console.error("Update buyer profile error:", err);
+    res.status(500).json({ message: "Failed to update profile" });
+  }
 };
