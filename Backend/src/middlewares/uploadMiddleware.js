@@ -10,7 +10,11 @@ const storage = new CloudinaryStorage({
     allowed_formats: [
       "jpg", "jpeg", "png", "webp", "gif",
       "mp4", "mov", "mp3", "wav",
-      "pdf", "zip", "psd", "ai", "svg",
+      "pdf", "zip", "psd", "ai", "svg", "eps", "indd", "tiff", "raw",
+      "doc", "docx", "ppt", "pptx", "xls", "xlsx",
+      "html", "css", "js", "json", "xml",
+      "exe", "dmg", "iso", "apk",
+
     ],
   },
 });

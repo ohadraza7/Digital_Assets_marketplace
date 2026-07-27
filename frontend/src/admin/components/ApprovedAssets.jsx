@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../../services/api";
 import { Link } from "react-router-dom";
-
+import { getCategoryStyle } from "../../utils/categoryStyles";
 
 export default function ApprovedAssets() {
   const [assets, setAssets] = useState([]);
@@ -16,12 +16,8 @@ export default function ApprovedAssets() {
   const fetchApprovedAssets = async () => {
     try {
       const res = await api.get("/admin/assets/approved", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        }
-      );
-
+        headers: { Authorization: `Bearer ${token}` },
+      });
       setAssets(res.data.assets);
     } catch (err) {
       console.error("Failed to fetch approved assets", err);
@@ -30,48 +26,64 @@ export default function ApprovedAssets() {
     }
   };
 
-  if (loading) return <p>Loading approved assets...</p>;
-
-  if (!assets.length)
-    return <p className="text-gray-500">No approved assets yet</p>;
+  if (loading) {
+    return (
+      <div className="space-y-3 animate-pulse">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-16 bg-[#F1F0EC] rounded-xl" />
+        ))}
+      </div>
+    );
+  }
 
   return (
-    <div className="bg-white shadow rounded p-5">
-      <h2 className="text-xl font-semibold mb-3">Approved Assets</h2>
+    <div className="bg-white border border-[#E6E4DF] rounded-2xl overflow-hidden">
+      <div className="px-5 py-4 border-b border-[#E6E4DF]">
+        <h2 className="font-semibold text-[#17171B]">Approved Assets</h2>
+      </div>
 
-      <table className="w-full border">
-        <thead className="bg-gray-100">
-          <tr>
-            <th className="p-3 text-left">Asset</th>
-            <th className="p-3 text-left">Creator</th>
-            <th className="p-3 text-left">Category</th>
-            <th className="p-3 text-left">Approved On</th>
-            <th className="p-3 text-left">Action</th>
-          </tr>
-        </thead>
+      {!assets.length ? (
+        <p className="text-sm text-[#6B6B76] px-5 py-10 text-center">
+          No approved assets yet
+        </p>
+      ) : (
+        <div className="divide-y divide-dashed divide-[#E6E4DF]">
+          {assets.map((asset) => {
+            const style = getCategoryStyle(asset.category);
+            return (
+              <div
+                key={asset._id}
+                className="flex items-center gap-4 px-5 py-4 hover:bg-[#FAFAF8] transition-colors"
+              >
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-[#17171B] truncate">{asset.title}</p>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: style.color }} />
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#6B6B76]">
+                      {style.label}
+                    </span>
+                  </div>
+                </div>
 
-        <tbody>
-          {assets.map((asset) => (
-            <tr key={asset._id} className="border-t">
-              <td className="p-3">{asset.title}</td>
-              <td className="p-3">{asset.seller?.name}</td>
-              <td className="p-3">{asset.category}</td>
-              <td className="p-3">
-                {new Date(asset.updatedAt).toLocaleDateString()}
-              </td>
+                <span className="text-sm text-[#6B6B76] w-32 truncate">
+                  {asset.seller?.name}
+                </span>
 
-              <td>
+                <span className="font-mono text-xs text-[#B8B6AF] w-28">
+                  {new Date(asset.updatedAt).toLocaleDateString()}
+                </span>
+
                 <Link
                   to={`/admin/review/${asset._id}`}
-                  className="px-3 py-1 bg-blue-600 text-white rounded"
+                  className="px-3 py-1.5 rounded-full bg-white border border-[#E6E4DF] text-xs font-medium text-[#17171B] hover:border-[#17171B] transition-colors flex-shrink-0"
                 >
                   Review
                 </Link>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

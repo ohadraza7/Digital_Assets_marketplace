@@ -1,6 +1,32 @@
 import { useState, useEffect, useRef } from "react";
 import api from "../services/api";
 
+const TYPE_ACCENT = {
+  ban: "#E4572E",
+  warning: "#C0862B",
+  system: "#2F6FED",
+  info: "#6B6B76",
+};
+
+function BellIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+      <path
+        d="M12 3a6 6 0 0 0-6 6v3.5L4 16h16l-2-3.5V9a6 6 0 0 0-6-6Z"
+        stroke="#17171B"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.5 19a2.5 2.5 0 0 0 5 0"
+        stroke="#17171B"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export default function NotificationBell() {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -53,35 +79,35 @@ export default function NotificationBell() {
     }
   };
 
-  const typeStyles = {
-    ban: "border-red-200 bg-red-50",
-    warning: "border-yellow-200 bg-yellow-50",
-    system: "border-blue-200 bg-blue-50",
-    info: "border-gray-200 bg-gray-50",
-  };
-
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative font-body" ref={dropdownRef}>
       <button
         onClick={() => setOpen((prev) => !prev)}
-        className="relative p-2 rounded-full hover:bg-gray-100"
+        className="relative p-2 rounded-full hover:bg-[#F1F0EC] transition-colors"
       >
-        🔔
+        <BellIcon />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+          <span className="absolute -top-0.5 -right-0.5 bg-[#E4572E] text-white text-[10px] font-semibold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
             {unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border z-50 max-h-96 overflow-y-auto">
-          <div className="flex justify-between items-center p-3 border-b">
-            <h3 className="font-semibold text-sm">Notifications</h3>
+        // Mobile: fixed full-width sheet anchored under the navbar — can't be
+        // clipped by ancestor overflow and can't run off-screen.
+        // sm+: reverts to a small anchored popover under the bell icon.
+        <div
+          className="fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80
+                     bg-white rounded-2xl border border-[#E6E4DF]
+                     shadow-[0_12px_30px_-12px_rgba(23,23,27,0.25)] z-50 max-h-96 overflow-y-auto"
+        >
+          <div className="flex justify-between items-center px-4 py-3 border-b border-[#E6E4DF]">
+            <h3 className="font-semibold text-sm text-[#17171B]">Notifications</h3>
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
-                className="text-xs text-blue-600 hover:underline"
+                className="text-xs font-medium text-[#4F3DF5] hover:underline"
               >
                 Mark all as read
               </button>
@@ -89,24 +115,34 @@ export default function NotificationBell() {
           </div>
 
           {notifications.length === 0 ? (
-            <p className="p-4 text-sm text-gray-500 text-center">
+            <p className="px-4 py-8 text-sm text-[#6B6B76] text-center">
               No notifications yet
             </p>
           ) : (
-            notifications.map((n) => (
-              <div
-                key={n._id}
-                onClick={() => !n.read && handleMarkRead(n._id)}
-                className={`p-3 border-b text-sm cursor-pointer ${
-                  typeStyles[n.type] || "bg-white"
-                } ${n.read ? "opacity-60" : "font-medium"}`}
-              >
-                <p>{n.message}</p>
-                <p className="text-xs text-gray-400 mt-1">
-                  {new Date(n.createdAt).toLocaleString()}
-                </p>
-              </div>
-            ))
+            <div className="divide-y divide-[#E6E4DF]">
+              {notifications.map((n) => (
+                <div
+                  key={n._id}
+                  onClick={() => !n.read && handleMarkRead(n._id)}
+                  className={`flex gap-2.5 px-4 py-3 text-sm cursor-pointer hover:bg-[#FAFAF8] transition-colors ${
+                    n.read ? "opacity-60" : ""
+                  }`}
+                >
+                  <span
+                    className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"
+                    style={{ backgroundColor: TYPE_ACCENT[n.type] || "#6B6B76" }}
+                  />
+                  <div className="min-w-0">
+                    <p className={n.read ? "text-[#6B6B76]" : "text-[#17171B] font-medium"}>
+                      {n.message}
+                    </p>
+                    <p className="font-mono text-[10px] text-[#B8B6AF] mt-1">
+                      {new Date(n.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}

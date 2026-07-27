@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import api from "../../services/api"
+import api from "../../services/api";
+import { getCategoryStyle } from "../../utils/categoryStyles";
+
+const STATUS_STYLES = {
+  approved: "bg-emerald-100 text-emerald-700",
+  pending: "bg-amber-100 text-amber-700",
+  rejected: "bg-red-100 text-red-700",
+};
 
 export default function ReviewAsset() {
   const { id } = useParams();
@@ -17,13 +24,8 @@ export default function ReviewAsset() {
       await api.put(
         `/admin/assets/review/${id}/approve`,
         { notes: reviewNotes },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
-
       navigate("/admin");
     } catch (err) {
       console.error("Failed to approve asset", err);
@@ -34,16 +36,9 @@ export default function ReviewAsset() {
     try {
       await api.put(
         `/admin/assets/review/${id}/reject`,
-        {
-          notes: reviewNotes,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+        { notes: reviewNotes },
+        { headers: { Authorization: `Bearer ${token}` } }
       );
-
       navigate("/admin");
     } catch (err) {
       console.error("Failed to reject asset", err);
@@ -53,110 +48,147 @@ export default function ReviewAsset() {
   useEffect(() => {
     const fetchAsset = async () => {
       try {
-        const res = await api.get(
-          `/admin/assets/review/${id}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
+        const res = await api.get(`/admin/assets/review/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         setAsset(res.data.asset);
       } catch (err) {
         console.error("Failed to fetch asset", err);
       }
-
       setLoading(false);
     };
 
     fetchAsset();
   }, [id]);
 
-  if (loading) return <p className="p-6">Loading asset...</p>;
+  if (loading) {
+    return (
+      <div className="max-w-5xl mx-auto px-6 py-10 font-body animate-pulse space-y-4">
+        <div className="h-8 w-1/3 bg-[#F1F0EC] rounded" />
+        <div className="h-96 bg-[#F1F0EC] rounded-2xl" />
+      </div>
+    );
+  }
 
-  if (!asset) return <p className="p-6 text-red-600">Asset not found</p>;
+  if (!asset) {
+    return (
+      <div className="max-w-5xl mx-auto px-6 py-10 font-body">
+        <p className="text-red-600">Asset not found</p>
+      </div>
+    );
+  }
+
+  const style = getCategoryStyle(asset.category);
 
   return (
-    <div className="p-6">
+    <div className="max-w-5xl mx-auto px-6 py-10 pb-32 font-body">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .font-body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'IBM Plex Mono', monospace; }
+      `}</style>
+
       <button
         onClick={() => navigate(-1)}
-        className="px-3 py-1 bg-gray-200 rounded mb-4"
+        className="text-sm text-[#6B6B76] hover:text-[#17171B] mb-4 transition-colors"
       >
         ← Back
       </button>
 
-      <h2 className="text-2xl font-bold mb-3">Review Asset — {asset.title}</h2>
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6B6B76] mb-1">
+        Case File — {id.slice(-6)}
+      </p>
+      <h1 className="font-display text-2xl font-bold text-[#17171B] mb-6">
+        Review Asset — {asset.title}
+      </h1>
 
-      {/* Asset Details Card */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Preview Image */}
-        <div className="bg-white shadow rounded p-3">
-          <h3 className="font-semibold mb-2">Preview Image</h3>
-          <img src={asset.secureUrl} alt="preview" className="rounded border" />
+        {/* Preview */}
+        <div className="bg-white border border-[#E6E4DF] rounded-2xl p-4">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#6B6B76] mb-3">
+            Preview
+          </p>
+          <img
+            src={asset.secureUrl}
+            alt="preview"
+            className="rounded-xl border border-[#E6E4DF] w-full"
+          />
         </div>
 
-        {/* Info Section */}
-        <div className="bg-white shadow rounded p-4 col-span-2">
-          <h3 className="font-semibold mb-2">Asset Information</h3>
-
-          <p>
-            <strong>Creator:</strong> {asset.seller?.name}
-          </p>
-          <p>
-            <strong>Email:</strong> {asset.seller?.email}
-          </p>
-
-          <p>
-            <strong>Category:</strong> {asset.category}
-          </p>
-          <p>
-            <strong>License:</strong> {asset.license}
-          </p>
-
-          <p className="mt-2">
-            <strong>Tags:</strong>{" "}
-            {asset.tags?.map((tag, index) => (
-              <span
-                key={index}
-                className="inline-block bg-gray-200 rounded-full px-2 py-1 text-sm font-semibold mr-2"
-              >
-                {tag}
+        {/* Info */}
+        <div className="bg-white border border-[#E6E4DF] rounded-2xl p-6 md:col-span-2">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: style.color }} />
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#6B6B76]">
+                {style.label}
               </span>
-            ))}
-          </p>
-
-          <p className="mt-2">
-            <strong>Description:</strong>
-          </p>
-          <p className="border rounded p-2 bg-gray-50">{asset.description}</p>
-
-          <p className="mt-3">
-            <strong>Status:</strong>
-            <span className="px-2 py-1 rounded bg-orange-200 ml-2">
+            </div>
+            <span
+              className={`text-xs px-2.5 py-1 rounded-full font-medium capitalize ${
+                STATUS_STYLES[asset.status] || "bg-gray-100 text-gray-600"
+              }`}
+            >
               {asset.status}
             </span>
-          </p>
+          </div>
 
-          <p className="mt-2">
-            <strong>Submitted:</strong>{" "}
-            {new Date(asset.createdAt).toLocaleString()}
-          </p>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm mb-4">
+            <div className="flex justify-between py-2 border-b border-[#E6E4DF]">
+              <span className="text-[#6B6B76]">Creator</span>
+              <span className="font-medium text-[#17171B]">{asset.seller?.name}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-[#E6E4DF]">
+              <span className="text-[#6B6B76]">Email</span>
+              <span className="font-medium text-[#17171B] truncate">{asset.seller?.email}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-[#E6E4DF]">
+              <span className="text-[#6B6B76]">License</span>
+              <span className="font-medium text-[#17171B] capitalize">{asset.license}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-[#E6E4DF]">
+              <span className="text-[#6B6B76]">Submitted</span>
+              <span className="font-mono text-xs text-[#17171B]">
+                {new Date(asset.createdAt).toLocaleString()}
+              </span>
+            </div>
+          </div>
 
-          {/* File Info */}
-          <div className="mt-4">
-            <p>
-              <strong>File Type:</strong> {asset.fileType}
+          {asset.tags?.length > 0 && (
+            <div className="mb-4">
+              <p className="text-sm text-[#6B6B76] mb-2">Tags</p>
+              <div className="flex flex-wrap gap-2">
+                {asset.tags.map((tag, index) => (
+                  <span
+                    key={index}
+                    className="bg-[#FAFAF8] border border-[#E6E4DF] rounded-full px-3 py-1 text-xs font-medium text-[#17171B]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="mb-4">
+            <p className="text-sm text-[#6B6B76] mb-1.5">Description</p>
+            <p className="bg-[#FAFAF8] border border-[#E6E4DF] rounded-lg p-3 text-sm text-[#17171B]">
+              {asset.description}
             </p>
-            <p>
-              <strong>File Size:</strong> {(asset.fileSize / 1024).toFixed(1)}{" "}
-              KB
-            </p>
+          </div>
 
+          <div className="flex items-center justify-between text-sm border-t border-[#E6E4DF] pt-4">
+            <div className="text-[#6B6B76]">
+              <span className="font-mono">{asset.fileType}</span>
+              <span className="mx-2">·</span>
+              <span className="font-mono">{(asset.fileSize / 1024).toFixed(1)} KB</span>
+            </div>
             <a
               href={asset.assetUrl}
               target="_blank"
-              className="text-blue-600 underline mt-2 inline-block"
+              rel="noreferrer"
+              className="text-[#4F3DF5] font-medium hover:underline"
             >
               Download Asset File
             </a>
@@ -164,28 +196,31 @@ export default function ReviewAsset() {
         </div>
       </div>
 
-      <div className="mt-6 space-x-4 float-right ">
-        <h3 className="font-semibold mb-2">Review Actions</h3>
-
-        <textarea
-          className="border rounded p-2 w-full"
-          placeholder="Add review notes..."
-          value={reviewNotes}
-          onChange={(e) => setReviewNotes(e.target.value)}
-        />
-
-        <button
-          className="px-4 py-2 bg-green-600 text-white rounded"
-          onClick={handleApprove}
-        >
-          Approve
-        </button>
-        <button
-          className="px-4 py-2 bg-red-600 text-white rounded ml-2"
-          onClick={handleReject}
-        >
-          Reject
-        </button>
+      {/* Sticky review action bar */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-[#E6E4DF] shadow-[0_-4px_20px_-8px_rgba(23,23,27,0.15)]">
+        <div className="max-w-5xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <textarea
+            className="flex-1 border border-[#E6E4DF] rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#4F3DF5]/30 focus:border-[#4F3DF5]"
+            rows="1"
+            placeholder="Add review notes..."
+            value={reviewNotes}
+            onChange={(e) => setReviewNotes(e.target.value)}
+          />
+          <div className="flex gap-2 flex-shrink-0">
+            <button
+              className="px-5 py-2.5 rounded-full bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors"
+              onClick={handleApprove}
+            >
+              Approve
+            </button>
+            <button
+              className="px-5 py-2.5 rounded-full bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors"
+              onClick={handleReject}
+            >
+              Reject
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -34,6 +34,7 @@ import Reports from "./admin/pages/Reports";
 import PendingAssets from "./admin/components/PendingAssets";
 import ReviewAsset from "./admin/pages/ReviewAsset";
 import UserProfileModeration from "./admin/pages/UserProfileModeration";
+import Transactions from "./admin/pages/Transactions";
 
 // Other
 import Unauthorized from "./pages/Unauthorized";
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="my-assets" element={<MyAssets />} />
           <Route path="earnings" element={<Earning />} />
           <Route path="profile" element={<Profile />} />
+         
         </Route>
 
         {/* BUYER ROUTES */}
@@ -113,6 +115,7 @@ export default function App() {
           <Route path="assets-moderation" element={<AssetsModeration />} />
           <Route path="review/:id" element={<ReviewAsset />} />
           <Route path="user/:id" element={<UserProfileModeration />} />
+           <Route path="transactions" element={<Transactions />} />
         </Route>
 
         {/* Unauthorized */}

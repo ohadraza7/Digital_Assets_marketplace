@@ -1,7 +1,29 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import api from "../../services/api";
-import{useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+
+function KpiCard({ label, value, accent }) {
+  return (
+    <div className="bg-white border border-[#E6E4DF] rounded-2xl p-5">
+      <div className="flex items-center gap-1.5 mb-3">
+        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accent }} />
+        <span className="font-mono text-[10px] uppercase tracking-widest text-[#6B6B76]">
+          {label}
+        </span>
+      </div>
+      <p className="text-3xl font-bold text-[#17171B] font-mono">{value}</p>
+    </div>
+  );
+}
+
+function StatRow({ label, value }) {
+  return (
+    <div className="flex justify-between py-2.5 border-b border-dashed border-[#E6E4DF] last:border-0">
+      <span className="text-sm text-[#6B6B76]">{label}</span>
+      <span className="font-mono text-sm font-semibold text-[#17171B]">{value}</span>
+    </div>
+  );
+}
 
 export default function Reports() {
   const [data, setData] = useState(null);
@@ -11,11 +33,8 @@ export default function Reports() {
   const fetchReports = async () => {
     try {
       const res = await api.get("/admin/reports", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
-
       setData(res.data);
     } catch (err) {
       console.error("Failed to load reports", err);
@@ -26,90 +45,88 @@ export default function Reports() {
     fetchReports();
   }, []);
 
-  if (!data) return <p className="p-6">Loading reports...</p>;
+  if (!data) {
+    return (
+      <div className="max-w-6xl mx-auto px-6 py-10 font-body animate-pulse space-y-4">
+        <div className="h-8 w-1/3 bg-[#F1F0EC] rounded" />
+        <div className="h-64 bg-[#F1F0EC] rounded-2xl" />
+      </div>
+    );
+  }
 
   return (
-    <div className="p-8 space-y-6">
-            <button
+    <div className="max-w-6xl mx-auto px-6 py-10 font-body">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .font-body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'IBM Plex Mono', monospace; }
+      `}</style>
+
+      <button
         onClick={() => navigate(-1)}
-        className="px-3 py-1 bg-gray-200 rounded mb-4"
+        className="text-sm text-[#6B6B76] hover:text-[#17171B] mb-4 transition-colors"
       >
         ← Back
       </button>
-      <h1 className="text-2xl font-bold">Platform Analysis & Reports</h1>
-      {/* KPI CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white shadow rounded p-5">
-          <h3 className="text-gray-500">Total Users</h3>
-          <p className="text-3xl font-bold">{data.users.totalUsers}</p>
+
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6B6B76] mb-1">
+        Platform Statement
+      </p>
+      <h1 className="font-display text-2xl font-bold text-[#17171B] mb-8">
+        Reports & Analytics
+      </h1>
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <KpiCard label="Total Users" value={data.users.totalUsers} accent="#2F6FED" />
+        <KpiCard label="Total Assets" value={data.assets.totalAssets} accent="#0EA88B" />
+        <KpiCard label="Pending Assets" value={data.assets.pendingAssets} accent="#C0862B" />
+        <KpiCard label="Revenue (Simulated)" value={`$${data.revenue.totalRevenue || 0}`} accent="#4F3DF5" />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div className="bg-white border border-[#E6E4DF] rounded-2xl p-6">
+          <h2 className="font-semibold text-[#17171B] mb-3">
+            Asset Moderation Summary
+          </h2>
+          <StatRow label="Approved Assets" value={data.assets.approvedAssets} />
+          <StatRow label="Rejected Assets" value={data.assets.rejectedAssets} />
+          <StatRow label="Pending Review" value={data.assets.pendingAssets} />
         </div>
 
-        <div className="bg-white shadow rounded p-5">
-          <h3 className="text-gray-500">Total Assets</h3>
-          <p className="text-3xl font-bold">{data.assets.totalAssets}</p>
-        </div>
-
-        <div className="bg-white shadow rounded p-5">
-          <h3 className="text-gray-500">Pending Assets</h3>
-          <p className="text-3xl font-bold text-orange-500">
-            {data.assets.pendingAssets}
-          </p>
-        </div>
-
-        <div className="bg-white shadow rounded p-5">
-          <h3 className="text-gray-500">Revenue (Simulated)</h3>
-          <p className="text-3xl font-bold">
-            ${data.revenue.totalRevenue || 0}
-          </p>
+        <div className="bg-white border border-[#E6E4DF] rounded-2xl p-6">
+          <h2 className="font-semibold text-[#17171B] mb-3">
+            User Distribution
+          </h2>
+          <StatRow label="Creators" value={data.users.totalCreators} />
+          <StatRow label="Buyers" value={data.users.totalBuyers} />
         </div>
       </div>
 
-      {/* ASSET STATUS BREAKDOWN */}
-      <div className="bg-white shadow rounded p-5">
-        <h2 className="text-lg font-semibold mb-3">Asset Moderation Summary</h2>
+      <div className="bg-white border border-[#E6E4DF] rounded-2xl overflow-hidden">
+        <h2 className="font-semibold text-[#17171B] p-6 pb-0 mb-3">
+          Recent Asset Activity
+        </h2>
 
-        <ul className="space-y-1">
-          <li>Approved Assets: {data.assets.approvedAssets}</li>
-          <li>Rejected Assets: {data.assets.rejectedAssets}</li>
-          <li>Pending Review: {data.assets.pendingAssets}</li>
-        </ul>
-      </div>
-
-      {/* USER DISTRIBUTION */}
-      <div className="bg-white shadow rounded p-5">
-        <h2 className="text-lg font-semibold mb-3">User Distribution</h2>
-
-        <ul className="space-y-1">
-          <li>Creators: {data.users.totalCreators}</li>
-          <li>Buyers: {data.users.totalBuyers}</li>
-        </ul>
-      </div>
-
-      {/* RECENT ACTIVITY */}
-      <div className="bg-white shadow rounded p-5">
-        <h2 className="text-lg font-semibold mb-3">Recent Asset Activity</h2>
-
-        <table className="w-full border">
-          <thead className="bg-gray-100">
-            <tr>
-              <th className="p-3 text-left">Title</th>
-              <th className="p-3 text-left">Status</th>
-              <th className="p-3 text-left">Uploaded</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {data.recentAssets.map((asset) => (
-              <tr key={asset._id} className="border-t">
-                <td className="p-3">{asset.title}</td>
-                <td className="p-3 capitalize">{asset.status}</td>
-                <td className="p-3">
-                  {new Date(asset.createdAt).toLocaleDateString()}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="divide-y divide-dashed divide-[#E6E4DF]">
+          <div className="grid grid-cols-3 gap-4 px-6 py-2.5 font-mono text-[10px] uppercase tracking-widest text-[#6B6B76]">
+            <span>Title</span>
+            <span>Status</span>
+            <span>Uploaded</span>
+          </div>
+          {data.recentAssets.map((asset) => (
+            <div
+              key={asset._id}
+              className="grid grid-cols-3 gap-4 px-6 py-3 text-sm items-center"
+            >
+              <span className="text-[#17171B] truncate">{asset.title}</span>
+              <span className="capitalize text-[#6B6B76]">{asset.status}</span>
+              <span className="font-mono text-xs text-[#B8B6AF]">
+                {new Date(asset.createdAt).toLocaleDateString()}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
