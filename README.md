@@ -111,7 +111,7 @@ Advanced search with tags and filters
 Email notifications for approval status and purchases
 Author
 
-Muhammad Ohad Raza Full-Stack Developer (MERN) — Karachi, Pakistan GitHub · LinkedIn · ohadraza007@gmail.com
+Muhammad Ohad Raza Full-Stack Developer (MERN) — Karachi, Pakistan GitHub · LinkedIn 
 
 License
 
